@@ -5,7 +5,8 @@ import { ActionButton } from "@/components/common/action-form";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
 
-export type PurchaseState = "guest" | "enrolled" | "own" | "inCart" | "buy" | "unavailable";
+export type PurchaseState =
+  "guest" | "enrolled" | "own" | "inCart" | "buy" | "unavailable" | "admin";
 
 const big = "h-12 flex-1 text-base font-bold";
 
@@ -36,6 +37,10 @@ export function PurchaseActions({
       </Button>
     );
   }
+  if (state === "admin")
+    return (
+      <p className="text-sm text-muted-foreground">Admin accounts can&apos;t buy or enroll.</p>
+    );
   if (state === "unavailable")
     return <p className="text-sm text-muted-foreground">This course isn&apos;t on sale.</p>;
 

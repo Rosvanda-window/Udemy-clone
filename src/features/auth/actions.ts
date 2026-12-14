@@ -8,9 +8,9 @@ import { env } from "@/config/env";
 import { routes } from "@/config/site";
 import { actionError, formValues, type ActionResult } from "@/lib/action-result";
 import { getString, patterns, validateForm } from "@/lib/validation";
-import { addMockUser, findMockUser } from "@/mocks/users";
+import { addMockUser, findDemoUser, findMockUser } from "@/mocks/users";
 
-import { safeCallbackPath } from "./callback-url";
+import { landingPath, safeCallbackPath } from "./callback-url";
 
 /**
  * Sign out of the app and, with Keycloak, of Keycloak too (federated logout via end_session).
@@ -37,10 +37,15 @@ export async function signOutAction(): Promise<void> {
 
 /** Mock-mode sign-in. A success redirects; only failures return. */
 async function mockSignIn(data: Record<string, string>, formData: FormData): Promise<ActionResult> {
+  // Only used to pick the landing page; signIn still checks the account and password.
+  const account = data.demo ? findDemoUser(data.demo) : findMockUser(data.email ?? "");
   try {
     await signIn("credentials", {
       ...data,
-      redirectTo: safeCallbackPath(getString(formData, "callbackUrl")),
+      redirectTo: landingPath(
+        account?.roles ?? [],
+        safeCallbackPath(getString(formData, "callbackUrl")),
+      ),
     });
   } catch (error) {
     if (error instanceof AuthError) {

@@ -9,11 +9,19 @@ import { cn } from "@/lib/utils";
 
 import { setWishlistAction } from "../actions";
 
-export function WishlistButton({ courseId, wished }: { courseId: string; wished: boolean }) {
+export function WishlistButton({
+  courseId,
+  wished,
+  className,
+}: {
+  courseId: string;
+  wished: boolean;
+  className?: string;
+}) {
   return (
     <ActionButton
       variant="outline"
-      className="size-12"
+      className={cn("size-12", className)}
       aria-pressed={wished}
       aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
       action={() => setWishlistAction(courseId, !wished)}

@@ -22,6 +22,8 @@ export interface Column<T> {
   header: string;
   cell: (row: T) => ReactNode;
   sort?: string;
+  /** Right-aligns the column, for row buttons at the table's edge. */
+  alignEnd?: boolean;
 }
 
 /** Admin list: search, status filter, sorting and paging all live in the URL. */
@@ -91,6 +93,7 @@ export function AdminTable<T extends { id: string }>({
                   return (
                     <TableHead
                       key={column.header}
+                      className={column.alignEnd ? "text-right" : undefined}
                       aria-sort={
                         active
                           ? query.sort?.direction === "asc"
@@ -129,7 +132,12 @@ export function AdminTable<T extends { id: string }>({
               {rows.map((row) => (
                 <TableRow key={row.id}>
                   {columns.map((column) => (
-                    <TableCell key={column.header}>{column.cell(row)}</TableCell>
+                    <TableCell
+                      key={column.header}
+                      className={column.alignEnd ? "text-right" : undefined}
+                    >
+                      {column.cell(row)}
+                    </TableCell>
                   ))}
                   {detail && (
                     <TableCell className="text-right">

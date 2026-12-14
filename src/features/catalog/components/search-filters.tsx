@@ -18,7 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { languageOptions, levelLabels, ratingOptions, sortOptions, sortParams } from "../filters";
-import type { CourseSearchParams } from "../types";
+import type { Category, CourseSearchParams } from "../types";
 
 /** Every filter lives in the URL; changing one goes back to page 1. */
 function useUrlFilters() {
@@ -91,7 +91,14 @@ function Option({ id, control, label }: { id: string; control: React.ReactNode; 
   );
 }
 
-export function SearchFilters({ params }: { params: CourseSearchParams }) {
+export function SearchFilters({
+  params,
+  categories,
+}: {
+  params: CourseSearchParams;
+  /** Empty on a category page, where the path already picks the category. */
+  categories: Category[];
+}) {
   const { searchParams, change, pending } = useUrlFilters();
   const [min, setMin] = useState(params.minPrice?.toString() ?? "");
   const [max, setMax] = useState(params.maxPrice?.toString() ?? "");
@@ -119,9 +126,8 @@ export function SearchFilters({ params }: { params: CourseSearchParams }) {
     });
   };
 
-  const hasFilters = ["rating", "level", "language", "price", "min", "max"].some((k) =>
-    searchParams.has(k),
-  );
+  const filterKeys = ["category", "rating", "level", "language", "price", "min", "max"];
+  const hasFilters = filterKeys.some((k) => searchParams.has(k));
 
   return (
     <aside
@@ -136,13 +142,34 @@ export function SearchFilters({ params }: { params: CourseSearchParams }) {
           onClick={() => {
             setMin("");
             setMax("");
-            change((p) =>
-              ["rating", "level", "language", "price", "min", "max"].forEach((k) => p.delete(k)),
-            );
+            change((p) => filterKeys.forEach((k) => p.delete(k)));
           }}
         >
           Clear filters
         </Button>
+      )}
+
+      {categories.length > 0 && (
+        <Group title="Category">
+          <RadioGroup
+            value={params.categorySlug ?? "any"}
+            onValueChange={(v) => setSingle("category", v)}
+          >
+            <Option
+              id="category-any"
+              label="Any category"
+              control={<RadioGroupItem id="category-any" value="any" />}
+            />
+            {categories.map((category) => (
+              <Option
+                key={category.slug}
+                id={`category-${category.slug}`}
+                label={category.name}
+                control={<RadioGroupItem id={`category-${category.slug}`} value={category.slug} />}
+              />
+            ))}
+          </RadioGroup>
+        </Group>
       )}
 
       <Group title="Rating">

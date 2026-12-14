@@ -46,8 +46,9 @@ export default async function CategoriesPage({
           { header: "Courses", sort: "courses", cell: (c) => c.courses },
           {
             header: "Actions",
+            alignEnd: true,
             cell: (c) => (
-              <div className="flex gap-2">
+              <div className="flex justify-end gap-2">
                 <DialogForm
                   trigger={
                     <Button size="sm" variant="outline">

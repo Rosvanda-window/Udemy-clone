@@ -47,3 +47,19 @@ export async function listOrders() {
 }
 
 export const adminApi = admin;
+
+/** Everything the overview page counts. */
+export async function getOverviewData() {
+  const [applications, users, orders] = await Promise.all([
+    listApplications(),
+    listUsers(),
+    listOrders(),
+  ]);
+  return {
+    applications,
+    users,
+    orders,
+    courses: db().courses.map((c) => ({ ...c })),
+    enrollments: db().enrollments.map(({ createdAt }) => ({ createdAt })),
+  };
+}

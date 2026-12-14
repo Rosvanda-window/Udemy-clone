@@ -3,16 +3,16 @@
 import { routes } from "@/config/site";
 import type { ActionResult } from "@/lib/action-result";
 import { refresh } from "@/lib/run-action";
-import { requireUser } from "@/lib/session";
+import { requireLearner } from "@/lib/session";
 
 import { addToCart, removeFromCart } from "./service";
 
 export async function addToCartAction(courseId: string): Promise<ActionResult> {
-  const user = await requireUser();
+  const user = await requireLearner();
   return refresh(await addToCart(user.id, courseId));
 }
 
 export async function removeFromCartAction(courseId: string): Promise<ActionResult> {
-  const user = await requireUser(routes.cart);
+  const user = await requireLearner(routes.cart);
   return refresh(await removeFromCart(user.id, courseId));
 }

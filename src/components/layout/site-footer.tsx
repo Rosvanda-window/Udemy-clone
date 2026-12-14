@@ -2,33 +2,36 @@ import Link from "next/link";
 
 import { brand } from "@/config/brand";
 import { routes } from "@/config/site";
+import { hasRole } from "@/lib/roles";
+import { getCurrentUser } from "@/lib/session";
 
-const columns: Array<{ title: string; links: Array<{ label: string; href: string }> }> = [
-  {
-    title: "Learn",
-    links: [
-      { label: "Browse courses", href: routes.search },
-      { label: "My learning", href: routes.myLearning },
-      { label: "Purchase history", href: routes.orders },
-    ],
-  },
-  {
-    title: "Teach",
-    links: [
-      { label: "Become an instructor", href: routes.becomeInstructor },
-      { label: "Instructor dashboard", href: routes.instructor },
-    ],
-  },
-  {
-    title: "Account",
-    links: [
-      { label: "Profile", href: routes.account },
-      { label: "Cart", href: routes.cart },
-    ],
-  },
-];
-
-export function SiteFooter() {
+export async function SiteFooter() {
+  const user = await getCurrentUser();
+  // Same rule as the header's Teach link: the dashboard is for instructors only.
+  const teachLink = hasRole(user?.roles, "INSTRUCTOR")
+    ? { label: "Instructor dashboard", href: routes.instructor }
+    : { label: "Become an instructor", href: routes.becomeInstructor };
+  const admin = hasRole(user?.roles, "ADMIN");
+  const browse = { label: "Browse courses", href: routes.search };
+  const profile = { label: "Profile", href: routes.account };
+  const columns = admin
+    ? [
+        { title: "Learn", links: [browse] },
+        { title: "Admin", links: [{ label: "Admin dashboard", href: routes.admin }] },
+        { title: "Account", links: [profile] },
+      ]
+    : [
+        {
+          title: "Learn",
+          links: [
+            browse,
+            { label: "My learning", href: routes.myLearning },
+            { label: "Purchase history", href: routes.orders },
+          ],
+        },
+        { title: "Teach", links: [teachLink] },
+        { title: "Account", links: [profile, { label: "Cart", href: routes.cart }] },
+      ];
   const year = new Date().getFullYear();
 
   return (

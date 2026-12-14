@@ -2,7 +2,7 @@
 
 import type { ActionResult } from "@/lib/action-result";
 import { refresh } from "@/lib/run-action";
-import { requireUser } from "@/lib/session";
+import { requireLearner } from "@/lib/session";
 
 import { setLectureDone } from "./service";
 
@@ -11,6 +11,6 @@ export async function setLectureDoneAction(
   lectureId: string,
   done: boolean,
 ): Promise<ActionResult<{ completedNow: boolean }>> {
-  const user = await requireUser();
+  const user = await requireLearner();
   return refresh(await setLectureDone(user.id, courseId, lectureId, done));
 }

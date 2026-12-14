@@ -22,7 +22,7 @@ export async function listCategories(): Promise<Category[]> {
   return db().categories;
 }
 
-export async function listCourses(): Promise<CourseSummary[]> {
+export async function listCourses(): Promise<CourseRecord[]> {
   assertMocks();
   return published();
 }

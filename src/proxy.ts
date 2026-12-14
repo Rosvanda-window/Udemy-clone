@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
-import { protectedPrefixes, roleProtectedPrefixes, routes } from "@/config/site";
+import {
+  adminBlockedPrefixes,
+  protectedPrefixes,
+  roleProtectedPrefixes,
+  routes,
+} from "@/config/site";
 
 function matches(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
@@ -30,7 +35,12 @@ export const proxy = auth((request) => {
     return NextResponse.redirect(signInUrl);
   }
 
-  if (roleRule && !(session?.roles ?? []).includes(roleRule.role)) {
+  const roles = session?.roles ?? [];
+  if (roles.includes("ADMIN") && adminBlockedPrefixes.some((p) => matches(pathname, p))) {
+    return NextResponse.redirect(new URL(routes.admin, origin));
+  }
+
+  if (roleRule && !roles.includes(roleRule.role)) {
     return NextResponse.redirect(new URL(routes.home, origin));
   }
 

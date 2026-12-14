@@ -70,6 +70,7 @@ interface SearchResultsProps {
   params: CourseSearchParams;
   result: PageResult<CourseSummary>;
   category: Category | null;
+  categories: Category[];
   pathname: string;
   searchParams: SearchParamsRecord;
 }
@@ -78,6 +79,7 @@ export function SearchResults({
   params,
   result,
   category,
+  categories,
   pathname,
   searchParams,
 }: SearchResultsProps) {
@@ -93,7 +95,7 @@ export function SearchResults({
     <div className="mx-auto max-w-[1340px] px-6 py-8">
       <h1 className="text-3xl font-bold">{title}</h1>
       <div className="mt-6 grid grid-cols-[250px_1fr] gap-8">
-        <SearchFilters params={params} />
+        <SearchFilters params={params} categories={pathname === routes.search ? categories : []} />
         <div>
           <div className="flex items-center justify-between border-b pb-4">
             <SortMenu value={params.sort} />

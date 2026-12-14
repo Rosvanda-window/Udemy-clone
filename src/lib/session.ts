@@ -38,8 +38,17 @@ export async function requireUser(callbackUrl = "/"): Promise<CurrentUser> {
   return user;
 }
 
+/** For buying and learning writes: admin accounts can't do these. */
+export async function requireLearner(callbackUrl = "/"): Promise<CurrentUser> {
+  const user = await requireUser(callbackUrl);
+  if (user.roles.includes("ADMIN")) redirect(routes.admin);
+  return user;
+}
+
 export async function requireRole(role: Role, callbackUrl = "/"): Promise<CurrentUser> {
   const user = await requireUser(callbackUrl);
+  // Admins don't teach, even if the account also has the instructor role.
+  if (role === "INSTRUCTOR" && user.roles.includes("ADMIN")) redirect(routes.admin);
   if (!user.roles.includes(role)) redirect(routes.home);
   return user;
 }

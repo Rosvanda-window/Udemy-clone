@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { routes } from "@/config/site";
 import { signOutAction } from "@/features/auth/actions";
+import { useHoverMenu } from "@/hooks/use-hover-menu";
 import { hasRole, type Role } from "@/lib/roles";
 
 export interface UserMenuProps {
@@ -34,6 +35,8 @@ function initials(name: string): string {
 
 export function UserMenu({ name, email, image, roles }: UserMenuProps) {
   const [isSigningOut, startTransition] = useTransition();
+  const menu = useHoverMenu();
+  const admin = hasRole(roles, "ADMIN");
 
   const handleSignOut = () => {
     startTransition(async () => {
@@ -42,8 +45,9 @@ export function UserMenu({ name, email, image, roles }: UserMenuProps) {
   };
 
   return (
-    <DropdownMenu modal={false}>
+    <DropdownMenu {...menu.root}>
       <DropdownMenuTrigger
+        {...menu.trigger}
         aria-label={`Account menu for ${name}`}
         className="rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
@@ -54,7 +58,7 @@ export function UserMenu({ name, email, image, roles }: UserMenuProps) {
           </AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
+      <DropdownMenuContent align="end" className="w-64" {...menu.content}>
         <DropdownMenuLabel className="flex items-center gap-3 py-3">
           <Avatar className="size-12">
             {image && <AvatarImage src={image} alt="" />}
@@ -69,30 +73,34 @@ export function UserMenu({ name, email, image, roles }: UserMenuProps) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem asChild>
-            <Link href={routes.myLearning}>
-              <BookOpen aria-hidden />
-              My learning
-            </Link>
-          </DropdownMenuItem>
+          {!admin && (
+            <DropdownMenuItem asChild>
+              <Link href={routes.myLearning}>
+                <BookOpen aria-hidden />
+                My learning
+              </Link>
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem asChild>
             <Link href={routes.account}>
               <User aria-hidden />
               Profile
             </Link>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href={routes.orders}>
-              <Receipt aria-hidden />
-              Purchase history
-            </Link>
-          </DropdownMenuItem>
+          {!admin && (
+            <DropdownMenuItem asChild>
+              <Link href={routes.orders}>
+                <Receipt aria-hidden />
+                Purchase history
+              </Link>
+            </DropdownMenuItem>
+          )}
         </DropdownMenuGroup>
-        {(hasRole(roles, "INSTRUCTOR") || hasRole(roles, "ADMIN")) && (
+        {(hasRole(roles, "INSTRUCTOR") || admin) && (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              {hasRole(roles, "INSTRUCTOR") && (
+              {hasRole(roles, "INSTRUCTOR") && !admin && (
                 <DropdownMenuItem asChild>
                   <Link href={routes.instructor}>
                     <GraduationCap aria-hidden />
@@ -100,7 +108,7 @@ export function UserMenu({ name, email, image, roles }: UserMenuProps) {
                   </Link>
                 </DropdownMenuItem>
               )}
-              {hasRole(roles, "ADMIN") && (
+              {admin && (
                 <DropdownMenuItem asChild>
                   <Link href={routes.admin}>
                     <ShieldCheck aria-hidden />

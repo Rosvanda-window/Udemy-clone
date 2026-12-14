@@ -44,7 +44,9 @@ export default async function CoursePage({ params }: Props) {
           courseSlug={course.slug}
           addToCart={addToCartAction.bind(null, course.id)}
           enrol={enrolFreeAction.bind(null, course.id)}
-          wishlist={user && <WishlistButton courseId={course.id} wished={wished} />}
+          wishlist={
+            user && state !== "admin" && <WishlistButton courseId={course.id} wished={wished} />
+          }
         />
       }
       reviewForm={user && enrolled && <ReviewForm courseId={course.id} review={review} />}

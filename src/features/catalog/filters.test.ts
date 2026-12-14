@@ -28,4 +28,10 @@ describe("parseSearchParams", () => {
     expect(params.priceType).toBeUndefined();
     expect(params.minPrice).toBeUndefined();
   });
+
+  it("takes the category from the path first, then from the URL", () => {
+    expect(parseSearchParams({ category: "design" }).categorySlug).toBe("design");
+    expect(parseSearchParams({ category: "design" }, "business").categorySlug).toBe("business");
+    expect(parseSearchParams({}).categorySlug).toBeUndefined();
+  });
 });

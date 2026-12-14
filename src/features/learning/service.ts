@@ -36,6 +36,23 @@ export async function setLectureDone(
   return result.ok ? actionOk({ completedNow }) : { ok: false, message: result.message };
 }
 
+/** "Continue learning" cards: the lecture to resume in each enrolled course, unfinished first. */
+export async function getResumeList(userId: string) {
+  const mine = await getMyCourses(userId);
+  const unfinishedFirst = [...mine].sort((a, b) => Number(a.completed) - Number(b.completed));
+  const items = await Promise.all(
+    unfinishedFirst.map(async ({ course, percent }) => {
+      const room = await getClassroom(userId, course.id);
+      const lectures = room?.sections.flatMap((s) => s.lectures) ?? [];
+      const lecture = lectures.find((l) => l.id === room?.lastLectureId) ?? lectures[0];
+      return lecture ? { course, percent, lecture } : null;
+    }),
+  );
+  return items.filter((item) => item !== null);
+}
+
+export type ResumeItem = Awaited<ReturnType<typeof getResumeList>>[number];
+
 export async function getMyLearningView(userId: string, tab: "courses" | "wishlist") {
   return {
     courses: tab === "courses" ? await getMyCourses(userId) : [],

@@ -1,44 +1,45 @@
-import Link from "next/link";
+import type { ReactNode } from "react";
 
-import { CourseCard } from "@/components/common/course-card";
 import { Carousel, CarouselItem } from "@/components/ui/carousel";
-import { routes } from "@/config/site";
 
 import type { CourseSummary } from "../types";
+
+/** The page draws the card, because its buttons belong to other features. */
+type RenderCard = (course: CourseSummary) => ReactNode;
 
 export function CourseRow({
   title,
   courses,
-  categorySlug,
+  renderCard,
 }: {
   title: string;
   courses: CourseSummary[];
-  categorySlug?: string;
+  renderCard: RenderCard;
 }) {
   return (
     <section className="mt-12" aria-label={title}>
-      <div className="mb-4 flex items-baseline justify-between">
-        <h2 className="text-2xl font-bold">{title}</h2>
-        {categorySlug && (
-          <Link
-            href={routes.category(categorySlug)}
-            className="text-sm font-bold text-primary hover:underline"
-          >
-            See all
-          </Link>
-        )}
-      </div>
-      {courses.length === 0 ? (
-        <p className="text-muted-foreground">No courses here yet.</p>
-      ) : (
-        <Carousel label={title}>
-          {courses.map((course) => (
-            <CarouselItem key={course.id}>
-              <CourseCard course={course} />
-            </CarouselItem>
-          ))}
-        </Carousel>
-      )}
+      <h2 className="mb-4 text-2xl font-bold">{title}</h2>
+      <CourseSlider label={title} courses={courses} renderCard={renderCard} />
     </section>
+  );
+}
+
+export function CourseSlider({
+  label,
+  courses,
+  renderCard,
+}: {
+  label: string;
+  courses: CourseSummary[];
+  renderCard: RenderCard;
+}) {
+  if (courses.length === 0) return <p className="text-muted-foreground">No courses here yet.</p>;
+
+  return (
+    <Carousel label={label}>
+      {courses.map((course) => (
+        <CarouselItem key={course.id}>{renderCard(course)}</CarouselItem>
+      ))}
+    </Carousel>
   );
 }

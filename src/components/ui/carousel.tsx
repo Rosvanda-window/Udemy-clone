@@ -7,7 +7,16 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Sideways row built on Embla. Children are the slides (`CarouselItem`). */
-function Carousel({ children, label }: { children: React.ReactNode; label: string }) {
+function Carousel({
+  children,
+  label,
+  arrowClassName,
+}: {
+  children: React.ReactNode;
+  label: string;
+  /** Moves the arrows when the slides aren't course cards. */
+  arrowClassName?: string;
+}) {
   const [viewportRef, api] = useEmblaCarousel({ align: "start", slidesToScroll: "auto" });
   const [canPrev, setCanPrev] = React.useState(false);
   const [canNext, setCanNext] = React.useState(false);
@@ -37,7 +46,7 @@ function Carousel({ children, label }: { children: React.ReactNode; label: strin
         <button
           type="button"
           aria-label="Previous"
-          className={cn(arrow, "-left-5")}
+          className={cn(arrow, "-left-5", arrowClassName)}
           onClick={() => api?.scrollPrev()}
         >
           <ChevronLeft className="size-5" aria-hidden />
@@ -47,7 +56,7 @@ function Carousel({ children, label }: { children: React.ReactNode; label: strin
         <button
           type="button"
           aria-label="Next"
-          className={cn(arrow, "-right-5")}
+          className={cn(arrow, "-right-5", arrowClassName)}
           onClick={() => api?.scrollNext()}
         >
           <ChevronRight className="size-5" aria-hidden />

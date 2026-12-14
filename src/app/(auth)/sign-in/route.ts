@@ -19,7 +19,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // signIn throws a redirect to Keycloak.
-  await signIn("keycloak", { redirectTo }, register ? { prompt: "create" } : undefined);
+  // signIn throws a redirect to Keycloak. Roles are only known afterwards, so /signed-in
+  // picks the landing page.
+  await signIn(
+    "keycloak",
+    { redirectTo: `/signed-in?callbackUrl=${encodeURIComponent(redirectTo)}` },
+    register ? { prompt: "create" } : undefined,
+  );
   return new Response(null, { status: 204 });
 }

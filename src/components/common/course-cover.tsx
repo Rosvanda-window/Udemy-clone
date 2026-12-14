@@ -8,13 +8,13 @@ import { cn } from "@/lib/utils";
  * "rising lessons" shape that changes from course to course. Decorative only.
  */
 const styles = {
-  development: { color: "#c4122f", Icon: Code2 },
-  business: { color: "#7a1f3d", Icon: Briefcase },
-  "it-and-software": { color: "#35101a", Icon: Server },
-  design: { color: "#c73e26", Icon: PenTool },
-  marketing: { color: "#a3145c", Icon: Megaphone },
-  "data-science": { color: "#86301a", Icon: BarChart3 },
-  "personal-development": { color: "#5b2346", Icon: Sprout },
+  development: { color: "#6d28d2", Icon: Code2 },
+  business: { color: "#3b2a82", Icon: Briefcase },
+  "it-and-software": { color: "#1f2456", Icon: Server },
+  design: { color: "#8b2fc9", Icon: PenTool },
+  marketing: { color: "#a21caf", Icon: Megaphone },
+  "data-science": { color: "#1e5a8a", Icon: BarChart3 },
+  "personal-development": { color: "#0f6b70", Icon: Sprout },
 } as const;
 
 function hash(value: string): number {

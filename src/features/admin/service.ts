@@ -1,11 +1,12 @@
 import "server-only";
 
 import { actionError, type ActionResult } from "@/lib/action-result";
+import { roundMoney } from "@/lib/format";
 import { attempt } from "@/lib/run-action";
 import { parseTableQuery, type SearchParamsRecord, type TableQuery } from "@/lib/table-query";
 import { getString } from "@/lib/validation";
 
-import { adminApi } from "./api";
+import { adminApi, getOverviewData } from "./api";
 
 export interface TableView<T> {
   rows: T[];
@@ -98,3 +99,90 @@ export async function saveCategory(id: string | null, formData: FormData): Promi
 
 export const removeCategory = (id: string) =>
   attempt(() => adminApi.deleteCategory(id), "Category deleted");
+
+export async function getQueueSummary() {
+  const { applications, courses } = await getOverviewData();
+  return {
+    applications: applications.filter((a) => a.status === "PENDING").length,
+    courses: courses.filter((c) => c.status === "IN_REVIEW").length,
+    published: courses.filter((c) => c.status === "PUBLISHED").length,
+    totalCourses: courses.length,
+  };
+}
+
+export const overviewRanges = [7, 14, 30] as const;
+
+const DAY = 86_400_000;
+
+export async function getOverviewView(searchParams: SearchParamsRecord) {
+  const range = overviewRanges.find((r) => String(r) === searchParams.range) ?? 30;
+  const { applications, users, orders, courses, enrollments } = await getOverviewData();
+  const now = Date.now();
+  const days = Array.from({ length: range }, (_, i) =>
+    new Date(now - (range - 1 - i) * DAY).toISOString().slice(0, 10),
+  );
+  const sum = (values: number[]) => roundMoney(values.reduce((total, v) => total + v, 0));
+  const share = (list: typeof orders) =>
+    sum(list.flatMap((o) => o.items.map((i) => i.price - i.instructorEarning)));
+
+  const paid = orders.filter((o) => o.status === "PAID");
+  const recent = paid.filter((o) => o.createdAt.slice(0, 10) >= days[0]!);
+  const waiting = (createdAt: string) =>
+    Math.max(0, Math.floor((now - Date.parse(createdAt)) / DAY));
+  const queue = [
+    ...applications
+      .filter((a) => a.status === "PENDING")
+      .map((a) => ({
+        id: a.id,
+        kind: "application" as const,
+        name: a.name,
+        detail: a.expertise,
+        days: waiting(a.createdAt),
+        href: "/admin/applications",
+      })),
+    ...courses
+      .filter((c) => c.status === "IN_REVIEW")
+      .map((c) => ({
+        id: c.id,
+        kind: "course" as const,
+        name: c.instructorName,
+        detail: c.title,
+        days: waiting(c.updatedAt),
+        href: "/admin/courses",
+      })),
+  ].sort((a, b) => b.days - a.days);
+
+  return {
+    range,
+    users: users.length,
+    instructors: users.filter((u) => u.roles.includes("INSTRUCTOR")).length,
+    enrollments: enrollments.length,
+    recentEnrollments: enrollments.filter((e) => e.createdAt.slice(0, 10) >= days[0]!).length,
+    paidOrders: paid.length,
+    pendingOrders: orders.filter((o) => o.status === "PENDING_PAYMENT").length,
+    cancelledOrders: orders.filter((o) => o.status === "CANCELLED").length,
+    totalOrders: orders.length,
+    platformRevenue: share(paid),
+    totalSales: sum(paid.map((o) => o.total)),
+    recent: {
+      sales: sum(recent.map((o) => o.total)),
+      earnings: sum(recent.flatMap((o) => o.items.map((i) => i.instructorEarning))),
+      platform: share(recent),
+    },
+    daily: days.map((date) => {
+      const own = recent.filter((o) => o.createdAt.slice(0, 10) === date);
+      return {
+        date,
+        sales: sum(own.map((o) => o.total)),
+        platform: share(own),
+        enrollments: enrollments.filter((e) => e.createdAt.slice(0, 10) === date).length,
+      };
+    }),
+    statuses: (["DRAFT", "IN_REVIEW", "PUBLISHED", "REJECTED", "UNPUBLISHED"] as const).map(
+      (status) => ({ status, count: courses.filter((c) => c.status === status).length }),
+    ),
+    queue,
+  };
+}
+
+export type OverviewView = Awaited<ReturnType<typeof getOverviewView>>;

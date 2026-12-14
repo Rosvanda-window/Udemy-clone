@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { env } from "@/config/env";
 import { routes } from "@/config/site";
 import { AuthShell, LoginForm } from "@/features/auth";
-import { safeCallbackPath } from "@/features/auth/callback-url";
+import { landingPath, safeCallbackPath } from "@/features/auth/callback-url";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Log in" };
@@ -18,7 +18,8 @@ export default async function LoginPage({
   if (env.authMode !== "mock") redirect(routes.signIn);
 
   const callbackUrl = safeCallbackPath((await searchParams).callbackUrl);
-  if (await getCurrentUser()) redirect(callbackUrl);
+  const user = await getCurrentUser();
+  if (user) redirect(landingPath(user.roles, callbackUrl));
 
   return (
     <AuthShell title="Log in">

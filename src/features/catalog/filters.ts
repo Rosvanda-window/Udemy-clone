@@ -49,7 +49,8 @@ export function parseSearchParams(
 
   return {
     keyword: query.keyword,
-    categorySlug,
+    // A category page fixes the category in the path; search takes it from the URL.
+    categorySlug: categorySlug ?? query.filters.category?.[0],
     minRating: toNumber(query.filters.rating?.[0]),
     levels: (query.filters.level ?? []).filter((l): l is CourseLevel => l in levelLabels),
     languages: query.filters.language ?? [],

@@ -12,16 +12,16 @@
 :root {
   --radius: 0.5rem;
 
-  /* Brand: Rean. Red is the main colour; wine is used for dark sections. */
-  --brand-primary: #c4122f;
-  --brand-primary-hover: #9d0b23;
-  --brand-ink: #1f1a1b;
-  --brand-ink-muted: #6b6163;
-  --brand-surface: #f6f4f4;
-  --brand-accent: #fcebee;
-  --brand-wine: #35101a;
+  /* Udemy-like palette (local development). Purple is the main colour; `wine` is the dark sections. */
+  --brand-primary: #6d28d2;
+  --brand-primary-hover: #5022a8;
+  --brand-ink: #2a2b3f;
+  --brand-ink-muted: #595c73;
+  --brand-surface: #f6f7f9;
+  --brand-accent: #f2ebfd;
+  --brand-wine: #16161d;
   --brand-rating: #9a5700;
-  --brand-bestseller: #ffe08a;
+  --brand-bestseller: #c2e9eb;
 
   /* Semantic tokens (shadcn) */
   --background: #ffffff;
@@ -39,9 +39,9 @@
   --muted-foreground: var(--brand-ink-muted);
   --accent: var(--brand-accent);
   --accent-foreground: var(--brand-ink);
-  --destructive: #a4161a;
-  --border: #e2dcdd;
-  --input: #8f8487;
+  --destructive: #b32d0f;
+  --border: #d1d2e0;
+  --input: #9194ac;
   --ring: var(--brand-primary);
   --rating: var(--brand-rating);
   --highlight: var(--brand-bestseller);
@@ -103,4 +103,47 @@
     min-width: 1280px;
     @apply bg-background font-sans text-foreground antialiased;
   }
+}
+
+/*
+ * Admin area: light, with a teal accent. Set on :root so portalled dialogs and menus follow
+ * it too. Everything not listed here comes from the site theme.
+ */
+:root:has(.admin-theme) {
+  --background: #f6f8f8;
+  --card: #ffffff;
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --secondary: #ffffff;
+  --muted: #eef2f2;
+  --accent: #e3f1ef;
+  --border: #dde3e3;
+  --ring: #0f766e;
+  --highlight: #fdecc0;
+}
+
+/* Admin dark mode, chosen with the button in the admin top bar. */
+:root:has(.admin-theme.admin-dark) {
+  color-scheme: dark;
+  --background: #0c0f10;
+  --foreground: #e8edec;
+  --card: #141819;
+  --card-foreground: #e8edec;
+  --popover: #191e1f;
+  --popover-foreground: #e8edec;
+  --primary: #3ecfb0;
+  --primary-foreground: #06201a;
+  --primary-hover: #67dcc3;
+  --secondary: #121617;
+  --secondary-foreground: #e8edec;
+  --muted: #1b2021;
+  --muted-foreground: #8d9897;
+  --accent: #1f2829;
+  --accent-foreground: #e8edec;
+  --destructive: #ff8a7a;
+  --border: #252c2d;
+  --input: #3a4445;
+  --ring: #3ecfb0;
+  --highlight: #4a3a0c;
+  --rating: #e8b04b;
 }

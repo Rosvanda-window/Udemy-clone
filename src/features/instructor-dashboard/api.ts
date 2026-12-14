@@ -15,5 +15,6 @@ export async function getInstructorSales(instructorId: string) {
         .map((i) => ({ ...i, date: o.createdAt.slice(0, 10) })),
     );
   const enrollments = db().enrollments.filter((e) => ids.has(e.courseId));
-  return { courses, sales, enrollments };
+  const reviews = db().reviews.filter((r) => ids.has(r.courseId));
+  return { courses, sales, enrollments, reviews };
 }

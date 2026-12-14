@@ -17,6 +17,21 @@ export const protectedPrefixes = [
   "/learn",
 ] as const;
 
+/**
+ * Buying, learning and teaching pages. Admin accounts are kept out of them (see
+ * docs/phase1-scope.md): an admin who wants to learn or teach uses a separate account.
+ */
+export const adminBlockedPrefixes = [
+  "/my-learning",
+  "/cart",
+  "/checkout",
+  "/payment",
+  "/orders",
+  "/learn",
+  "/account/become-instructor",
+  "/instructor",
+] as const;
+
 /** Routes that need a specific realm role (see src/proxy.ts). */
 export const roleProtectedPrefixes = [
   { prefix: "/instructor", role: "INSTRUCTOR" },

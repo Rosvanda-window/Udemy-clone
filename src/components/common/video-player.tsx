@@ -19,7 +19,7 @@ export function VideoPlayer({
       src={src ?? sampleVideo}
       streamType="on-demand"
       title={title}
-      accentColor="#c4122f"
+      accentColor="#6d28d2"
       disableTracking
       disableCookies
       onEnded={onEnded}

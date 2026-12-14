@@ -1,12 +1,39 @@
 import "server-only";
 
+import { getCart } from "@/features/cart/api";
+import { getResumeList } from "@/features/learning/service";
+import { getWishlist } from "@/features/wishlist/api";
 import type { SearchParamsRecord } from "@/lib/table-query";
 
 import { getCourse, listCategories, listCourses, searchCourses } from "./api";
 import { parseSearchParams } from "./filters";
 import type { CourseSummary } from "./types";
 
-export async function getHomeView() {
+/** What a signed-in learner sees on top of the home page. */
+async function getLearnerHome(userId: string, courses: Awaited<ReturnType<typeof listCourses>>) {
+  const [resume, cart, wishlist] = await Promise.all([
+    getResumeList(userId),
+    getCart(userId),
+    getWishlist(userId),
+  ]);
+  const enrolled = new Set(resume.map((item) => item.course.id));
+  const interests = new Set(resume.map((item) => item.course.categorySlug));
+  const inCart = new Set(cart.map((c) => c.id));
+  const wished = new Set(wishlist.map((c) => c.id));
+  // Subjects the learner already studies come first, then the best rated.
+  const recommended = courses
+    .filter((c) => !enrolled.has(c.id) && c.instructorId !== userId)
+    .sort(
+      (a, b) =>
+        Number(interests.has(b.categorySlug)) - Number(interests.has(a.categorySlug)) ||
+        b.rating - a.rating ||
+        b.reviewCount - a.reviewCount,
+    )
+    .slice(0, 12);
+  return { resume, recommended, enrolled, inCart, wished };
+}
+
+export async function getHomeView(userId?: string) {
   const [categories, courses] = await Promise.all([listCategories(), listCourses()]);
   const newest = [...courses].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 12);
   const topRated = [...courses]
@@ -21,6 +48,7 @@ export async function getHomeView() {
   const sample = courses.find((c) => c.price === 0);
 
   return {
+    learner: userId ? await getLearnerHome(userId, courses) : null,
     categories: categories.map((category) => ({
       ...category,
       courseCount: courses.filter((c) => c.categorySlug === category.slug).length,
@@ -35,8 +63,8 @@ export async function getHomeView() {
 export async function getSearchView(searchParams: SearchParamsRecord, categorySlug?: string) {
   const params = parseSearchParams(searchParams, categorySlug);
   const [categories, result] = await Promise.all([listCategories(), searchCourses(params)]);
-  const category = categories.find((c) => c.slug === categorySlug) ?? null;
-  return { params, result, category };
+  const category = categories.find((c) => c.slug === params.categorySlug) ?? null;
+  return { params, result, category, categories };
 }
 
 export async function getCourseView(slug: string) {

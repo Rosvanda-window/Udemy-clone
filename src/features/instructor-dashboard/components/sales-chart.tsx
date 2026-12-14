@@ -19,7 +19,16 @@ const day = (iso: string) =>
     timeZone: "UTC",
   });
 
-export function SalesChart({ data }: { data: Array<{ date: string; revenue: number }> }) {
+/** Daily values over time: money, or a plain count. */
+export function SalesChart({
+  data,
+  label: name,
+  money = false,
+}: {
+  data: Array<{ date: string; value: number }>;
+  label: string;
+  money?: boolean;
+}) {
   return (
     <div className="h-72">
       <ResponsiveContainer width="100%" height="100%">
@@ -34,7 +43,8 @@ export function SalesChart({ data }: { data: Array<{ date: string; revenue: numb
             fontSize={12}
           />
           <YAxis
-            tickFormatter={(v: number) => `$${v}`}
+            tickFormatter={(v: number) => (money ? `$${v}` : String(v))}
+            allowDecimals={money}
             tickLine={false}
             axisLine={false}
             width={56}
@@ -42,14 +52,14 @@ export function SalesChart({ data }: { data: Array<{ date: string; revenue: numb
           />
           <Tooltip
             labelFormatter={(label) => day(String(label))}
-            formatter={(value) => [formatMoney(Number(value)), "Sales"]}
+            formatter={(value) => [money ? formatMoney(Number(value)) : Number(value), name]}
           />
           <Area
-            dataKey="revenue"
+            dataKey="value"
             type="linear"
-            stroke="#c4122f"
+            stroke="#6d28d2"
             strokeWidth={2}
-            fill="#c4122f"
+            fill="#6d28d2"
             fillOpacity={0.1}
             activeDot={{ r: 4 }}
           />

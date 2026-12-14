@@ -23,9 +23,11 @@ export default async function AccountPage() {
   return (
     <div className="mx-auto max-w-2xl px-6 py-8">
       <PageHeader title="Profile">
-        <Link href={routes.becomeInstructor} className="text-sm font-bold text-primary underline">
-          Teach on Rean
-        </Link>
+        {!user.roles.includes("ADMIN") && (
+          <Link href={routes.becomeInstructor} className="text-sm font-bold text-primary underline">
+            Teach on Rean
+          </Link>
+        )}
       </PageHeader>
       <ActionForm action={saveProfileAction} className="space-y-5">
         <ImageUpload name="avatarUrl" label="Photo" current={profile.avatarUrl} shape="round" />
