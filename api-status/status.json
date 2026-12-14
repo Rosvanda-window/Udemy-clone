@@ -1,0 +1,16 @@
+{
+  "$comment": "Each frontend API: mocked | live. Update when a feature's api.ts switches from src/mocks/ to the gateway.",
+  "apis": {
+    "categories.list": { "service": "course-service", "status": "mocked", "mock": "src/mocks/catalog.ts" },
+    "courses.list": { "service": "course-service", "status": "mocked", "mock": "src/mocks/catalog.ts" },
+    "courses.search": { "service": "course-service", "status": "mocked", "mock": "src/mocks/catalog.ts" },
+    "courses.detail": { "service": "course-service", "status": "mocked", "mock": null },
+    "users.me": { "service": "user-service", "status": "mocked", "mock": null },
+    "cart": { "service": "order-service", "status": "mocked", "mock": null },
+    "wishlist": { "service": "order-service", "status": "mocked", "mock": null },
+    "orders": { "service": "order-service", "status": "mocked", "mock": null },
+    "payments": { "service": "payment-service", "status": "mocked", "mock": null },
+    "enrollments": { "service": "learning-service", "status": "mocked", "mock": null },
+    "notifications": { "service": "notification-service", "status": "mocked", "mock": null }
+  }
+}

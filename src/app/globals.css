@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/bricolage-grotesque";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Theme variables. Brand colours live only here (and in src/config/brand.ts / public/brand/).
+ * Components use the semantic tokens (bg-primary, text-muted-foreground, ...), never raw colours.
+ */
+:root {
+  --radius: 0.5rem;
+
+  /* Brand: Rean. Red is the main colour; wine is used for dark sections. */
+  --brand-primary: #c4122f;
+  --brand-primary-hover: #9d0b23;
+  --brand-ink: #1f1a1b;
+  --brand-ink-muted: #6b6163;
+  --brand-surface: #f6f4f4;
+  --brand-accent: #fcebee;
+  --brand-wine: #35101a;
+  --brand-rating: #9a5700;
+  --brand-bestseller: #ffe08a;
+
+  /* Semantic tokens (shadcn) */
+  --background: #ffffff;
+  --foreground: var(--brand-ink);
+  --card: #ffffff;
+  --card-foreground: var(--brand-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--brand-ink);
+  --primary: var(--brand-primary);
+  --primary-foreground: #ffffff;
+  --primary-hover: var(--brand-primary-hover);
+  --secondary: var(--brand-surface);
+  --secondary-foreground: var(--brand-ink);
+  --muted: var(--brand-surface);
+  --muted-foreground: var(--brand-ink-muted);
+  --accent: var(--brand-accent);
+  --accent-foreground: var(--brand-ink);
+  --destructive: #a4161a;
+  --border: #e2dcdd;
+  --input: #8f8487;
+  --ring: var(--brand-primary);
+  --rating: var(--brand-rating);
+  --highlight: var(--brand-bestseller);
+  --wine: var(--brand-wine);
+
+  --font-brand: "Figtree Variable", ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
+  --font-brand-display: "Bricolage Grotesque Variable", var(--font-brand);
+}
+
+@theme inline {
+  --font-sans: var(--font-brand);
+  --font-display: var(--font-brand-display);
+  --color-wine: var(--wine);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-rating: var(--rating);
+  --color-highlight: var(--highlight);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply scroll-smooth;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-brand-display);
+    letter-spacing: -0.015em;
+  }
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+  body {
+    /* Desktop only: minimum supported width 1280px, no mobile breakpoints. */
+    min-width: 1280px;
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}

@@ -1,0 +1,56 @@
+import "server-only";
+
+import type { SearchParamsRecord } from "@/lib/table-query";
+
+import { getCourse, listCategories, listCourses, searchCourses } from "./api";
+import { parseSearchParams } from "./filters";
+import type { CourseSummary } from "./types";
+
+export async function getHomeView() {
+  const [categories, courses] = await Promise.all([listCategories(), listCourses()]);
+  const newest = [...courses].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 12);
+  const topRated = [...courses]
+    .sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount)
+    .slice(0, 12);
+  const byCategory = categories
+    .map((category) => ({
+      category,
+      courses: courses.filter((c: CourseSummary) => c.categorySlug === category.slug),
+    }))
+    .filter((row) => row.courses.length > 0);
+  const sample = courses.find((c) => c.price === 0);
+
+  return {
+    categories: categories.map((category) => ({
+      ...category,
+      courseCount: courses.filter((c) => c.categorySlug === category.slug).length,
+    })),
+    newest,
+    topRated,
+    byCategory,
+    featured: sample ? await getCourse(sample.slug) : null,
+  };
+}
+
+export async function getSearchView(searchParams: SearchParamsRecord, categorySlug?: string) {
+  const params = parseSearchParams(searchParams, categorySlug);
+  const [categories, result] = await Promise.all([listCategories(), searchCourses(params)]);
+  const category = categories.find((c) => c.slug === categorySlug) ?? null;
+  return { params, result, category };
+}
+
+export async function getCourseView(slug: string) {
+  const course = await getCourse(slug);
+  if (!course) return null;
+  const categories = await listCategories();
+  const lectures = course.sections.flatMap((s) => s.lectures);
+  return {
+    course,
+    category: categories.find((c) => c.slug === course.categorySlug) ?? null,
+    videoSeconds: lectures
+      .filter((l) => l.type === "VIDEO")
+      .reduce((sum, l) => sum + l.durationSeconds, 0),
+    articleCount: lectures.filter((l) => l.type === "ARTICLE").length,
+    lectureCount: lectures.length,
+  };
+}
