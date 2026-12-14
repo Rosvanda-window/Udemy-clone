@@ -11,6 +11,9 @@ interface RatingStarsProps {
 
 /** `4.6 ★★★★½ (1,203)` */
 export function RatingStars({ rating, reviewCount, className }: RatingStarsProps) {
+  if (reviewCount === 0)
+    return <p className={cn("text-xs text-muted-foreground", className)}>No ratings yet</p>;
+
   const rounded = Math.round(rating * 2) / 2;
   const label = `Rating: ${formatRating(rating)} out of 5`;
 

@@ -25,6 +25,17 @@ export function Reviews({
 }) {
   const [shown, setShown] = useState(STEP);
 
+  if (reviewCount === 0) {
+    return (
+      <section aria-labelledby="reviews-heading">
+        <h2 id="reviews-heading" className="text-2xl font-bold">
+          Learner reviews
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">No reviews yet.</p>
+      </section>
+    );
+  }
+
   return (
     <section aria-labelledby="reviews-heading">
       <h2 id="reviews-heading" className="text-2xl font-bold">

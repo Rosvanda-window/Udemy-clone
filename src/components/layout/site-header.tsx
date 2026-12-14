@@ -1,11 +1,14 @@
 import Link from "next/link";
-import { Bell, Heart, ShoppingCart } from "lucide-react";
+import { Heart, ShoppingCart } from "lucide-react";
 
-import { auth } from "@/auth";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
 import { hasRole } from "@/lib/roles";
+import { getCurrentUser } from "@/lib/session";
+import { getCart } from "@/features/cart/api";
 import { listCategories } from "@/features/catalog/api";
+import { getNotifications } from "@/features/notifications/api";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
 
 import { CategoriesMenu } from "./categories-menu";
 import { Logo } from "./logo";
@@ -15,16 +18,13 @@ import { UserMenu } from "./user-menu";
 const iconLinkClass =
   "text-foreground hover:text-primary focus-visible:ring-ring/50 relative flex size-10 items-center justify-center rounded-full outline-none focus-visible:ring-[3px]";
 
-/**
- * Store/learner header (docs/ui-spec.md → Header).
- * Cart count is a placeholder until the cart feature exists.
- */
+/** Store/learner header (docs/ui-spec.md → Header). */
 export async function SiteHeader() {
-  const session = await auth();
-  const user = session?.user && session.error !== "RefreshTokenError" ? session.user : null;
-  const roles = session?.roles ?? [];
+  const user = await getCurrentUser();
+  const roles = user?.roles ?? [];
   const categories = (await listCategories()).map(({ slug, name }) => ({ slug, name }));
-  const cartCount: number = 0; // placeholder until the cart feature is live
+  const cartCount = user ? (await getCart(user.id)).length : 0;
+  const notes = user ? await getNotifications(user.id) : [];
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background shadow-xs">
@@ -59,22 +59,9 @@ export async function SiteHeader() {
                 </span>
               )}
             </Link>
-            {/* Placeholder until the Knock feed ticket. */}
-            <button
-              type="button"
-              aria-label="Notifications (coming soon)"
-              className={iconLinkClass}
-              disabled
-            >
-              <Bell className="size-5" aria-hidden />
-            </button>
+            <NotificationBell notes={notes} />
             <div className="ml-2">
-              <UserMenu
-                name={user.name ?? user.email ?? "Learner"}
-                email={user.email}
-                image={user.image}
-                roles={roles}
-              />
+              <UserMenu name={user.name} email={user.email} image={user.image} roles={roles} />
             </div>
           </nav>
         ) : (

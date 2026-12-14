@@ -35,6 +35,13 @@ export interface Lecture {
   type: "VIDEO" | "ARTICLE";
   durationSeconds: number;
   freePreview: boolean;
+  /** Missing means READY. */
+  status?: "UPLOADING" | "PROCESSING" | "READY" | "ERROR";
+  /** Text of an article lecture. */
+  article?: string;
+  videoName?: string;
+  /** Mock mode: where the uploaded file is served from. Real video comes from Mux. */
+  videoUrl?: string;
 }
 
 export interface Section {
@@ -59,7 +66,24 @@ export interface Review {
   createdAt: string;
 }
 
+export type CourseStatus = "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REJECTED" | "UNPUBLISHED";
+
+/** A course as course-service stores it. */
+export interface CourseRecord extends CourseSummary {
+  instructorId: string;
+  status: CourseStatus;
+  rejectionReason?: string;
+  whatYouWillLearn: string[];
+  requirements: string[];
+  description: string[];
+  sections: Section[];
+  /** Share of reviews per star, index 0 = 5 stars. Percentages. */
+  ratingBreakdown: number[];
+}
+
 export interface CourseDetail extends CourseSummary {
+  instructorId: string;
+  status: CourseStatus;
   whatYouWillLearn: string[];
   requirements: string[];
   description: string[];

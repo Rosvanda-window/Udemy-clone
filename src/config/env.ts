@@ -32,6 +32,10 @@ export const env = {
   get authMode(): "mock" | "keycloak" {
     return optional("AUTH_MODE", "keycloak").toLowerCase() === "mock" ? "mock" : "keycloak";
   },
+  /** Instructor's share of the net price, in percent (mock mode; order-service owns the real value). */
+  get instructorSharePercent(): number {
+    return Number(optional("INSTRUCTOR_SHARE_PERCENT", "37")) || 37;
+  },
   get apiGatewayUrl(): string {
     return optional("API_GATEWAY_URL", "http://localhost:8080").replace(/\/$/, "");
   },

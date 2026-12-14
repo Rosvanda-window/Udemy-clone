@@ -6,7 +6,7 @@ import Keycloak from "next-auth/providers/keycloak";
 import { env } from "@/config/env";
 import { routes } from "@/config/site";
 import { rolesFromAccessToken, type Role } from "@/lib/roles";
-import { demoUsers, findMockUser, type DemoRole } from "@/mocks/users";
+import { findDemoUser, findMockUser } from "@/mocks/users";
 
 declare module "next-auth" {
   interface User {
@@ -87,13 +87,10 @@ async function refreshAccessToken(token: JWT): Promise<JWT> {
 const mockProvider = Credentials({
   credentials: { email: {}, password: {}, demo: {} },
   authorize(credentials) {
-    const demo = String(credentials?.demo ?? "");
-    const user =
-      demo in demoUsers
-        ? demoUsers[demo as DemoRole]
-        : findMockUser(String(credentials?.email ?? ""));
+    const demo = findDemoUser(String(credentials?.demo ?? ""));
+    const user = demo ?? findMockUser(String(credentials?.email ?? ""));
     if (!user) return null;
-    if (!(demo in demoUsers) && user.password !== credentials?.password) return null;
+    if (!demo && user.password !== credentials?.password) return null;
     return { id: user.id, name: user.name, email: user.email, roles: [...user.roles] };
   },
 });

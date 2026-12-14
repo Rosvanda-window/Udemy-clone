@@ -1,37 +1,58 @@
 import "server-only";
 
-import { env } from "@/config/env";
-import { mockCategories, mockCourseDetail, mockCourses } from "@/mocks/catalog";
+import { assertMocks } from "@/mocks/backend/common";
+import { db } from "@/mocks/db";
 
 import type {
   Category,
   CourseDetail,
+  CourseRecord,
   CourseSearchParams,
   CourseSummary,
   PageResult,
 } from "./types";
 
-/** The gateway calls arrive with ticket T3.4; until then only mock mode works. */
-function assertMocks(): void {
-  if (!env.useMocks) {
-    throw new Error("The catalog API is not connected yet. Set USE_MOCKS=true in .env.local.");
-  }
+/** Gateway calls arrive with the backend tickets; until then only mock mode works. */
+function published() {
+  return db().courses.filter((c) => c.status === "PUBLISHED");
 }
 
 export async function listCategories(): Promise<Category[]> {
   assertMocks();
-  return mockCategories;
+  return db().categories;
 }
 
 export async function listCourses(): Promise<CourseSummary[]> {
   assertMocks();
-  return mockCourses;
+  return published();
 }
 
+function toDetail(course: CourseRecord): CourseDetail {
+  const teacher = db().users.find((u) => u.id === course.instructorId);
+  const own = published().filter((c) => c.instructorId === course.instructorId);
+  return {
+    ...course,
+    instructor: {
+      name: course.instructorName,
+      headline: teacher?.headline ?? "",
+      bio: teacher?.bio ?? "",
+      courseCount: own.length,
+      studentCount: own.reduce((sum, c) => sum + c.studentCount, 0),
+    },
+    reviews: db().reviews.filter((r) => r.courseId === course.id),
+  };
+}
+
+/** Any status: the caller decides who may see an unpublished course. */
 export async function getCourse(slug: string): Promise<CourseDetail | null> {
   assertMocks();
-  const course = mockCourses.find((c) => c.slug === slug);
-  return course ? mockCourseDetail(course) : null;
+  const course = db().courses.find((c) => c.slug === slug);
+  return course ? toDetail(course) : null;
+}
+
+export async function getCoursesByIds(ids: string[]): Promise<CourseSummary[]> {
+  assertMocks();
+  return ids.flatMap((id) => db().courses.find((c) => c.id === id) ?? []);
 }
 
 export async function searchCourses(
@@ -39,9 +60,9 @@ export async function searchCourses(
 ): Promise<PageResult<CourseSummary>> {
   assertMocks();
   const words = params.keyword?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
-  const categoryName = (slug: string) => mockCategories.find((c) => c.slug === slug)?.name ?? "";
+  const categoryName = (slug: string) => db().categories.find((c) => c.slug === slug)?.name ?? "";
 
-  const matches = mockCourses.filter((course) => {
+  const matches = published().filter((course) => {
     const haystack =
       `${course.title} ${course.subtitle} ${course.instructorName} ${categoryName(course.categorySlug)}`.toLowerCase();
     return (

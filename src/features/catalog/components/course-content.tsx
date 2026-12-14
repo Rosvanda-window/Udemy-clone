@@ -10,7 +10,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { formatDuration } from "@/lib/format";
+import { formatDuration, plural } from "@/lib/format";
 
 import type { Section } from "../types";
 import { PreviewDialog } from "./preview-dialog";
@@ -40,7 +40,7 @@ export function CourseContent({ sections, summary }: { sections: Section[]; summ
             <AccordionTrigger className="bg-secondary">
               <span className="flex-1">{section.title}</span>
               <span className="text-xs font-normal text-muted-foreground">
-                {section.lectures.length} lectures,{" "}
+                {plural(section.lectures.length, "lecture")},{" "}
                 {formatDuration(section.lectures.reduce((sum, l) => sum + l.durationSeconds, 0))}
               </span>
             </AccordionTrigger>
@@ -53,7 +53,7 @@ export function CourseContent({ sections, summary }: { sections: Section[]; summ
                       <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                       <span className="flex-1">{lecture.title}</span>
                       {lecture.freePreview && (
-                        <PreviewDialog title={lecture.title}>
+                        <PreviewDialog title={lecture.title} lecture={lecture}>
                           <button type="button" className="font-semibold text-primary underline">
                             Preview
                           </button>

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Award, Check, FileText, Infinity as InfinityIcon, PlayCircle, Video } from "lucide-react";
@@ -6,14 +7,13 @@ import { CourseCover } from "@/components/common/course-cover";
 import { RatingStars } from "@/components/common/rating-stars";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { routes } from "@/config/site";
-import { formatDate, formatDuration, formatNumber, formatPrice } from "@/lib/format";
+import { formatDate, formatDuration, plural } from "@/lib/format";
 
 import { levelLabels } from "../filters";
 import type { Category, CourseDetail as Course } from "../types";
 import { CourseContent } from "./course-content";
 import { Expandable } from "./expandable";
 import { PreviewDialog } from "./preview-dialog";
-import { PurchaseActions } from "./purchase-actions";
 import { Reviews } from "./reviews";
 
 interface CourseDetailProps {
@@ -22,7 +22,10 @@ interface CourseDetailProps {
   videoSeconds: number;
   articleCount: number;
   lectureCount: number;
-  enrolled: boolean;
+  priceLabel: string;
+  /** Buy buttons and the review form come from other features, composed by the page. */
+  purchase: ReactNode;
+  reviewForm: ReactNode;
 }
 
 export function CourseDetail({
@@ -31,7 +34,9 @@ export function CourseDetail({
   videoSeconds,
   articleCount,
   lectureCount,
-  enrolled,
+  priceLabel,
+  purchase,
+  reviewForm,
 }: CourseDetailProps) {
   const includes = [
     { Icon: Video, text: `${formatDuration(videoSeconds)} of video` },
@@ -41,7 +46,7 @@ export function CourseDetail({
     { Icon: Award, text: "Certificate of completion" },
     { Icon: InfinityIcon, text: "Lifetime access" },
   ];
-  const summary = `${course.sections.length} sections, ${lectureCount} lectures, ${formatDuration(course.durationSeconds)} total`;
+  const summary = `${plural(course.sections.length, "section")}, ${plural(lectureCount, "lecture")}, ${formatDuration(course.durationSeconds)} total`;
 
   return (
     <>
@@ -74,7 +79,7 @@ export function CourseDetail({
                 reviewCount={course.reviewCount}
                 className="[&_span]:text-highlight"
               />
-              <span>{formatNumber(course.studentCount)} students</span>
+              <span>{plural(course.studentCount, "student")}</span>
             </div>
             <p className="text-sm">
               Created by{" "}
@@ -149,8 +154,8 @@ export function CourseDetail({
                 </AvatarFallback>
               </Avatar>
               <ul className="space-y-1 text-sm">
-                <li>{course.instructor.courseCount} courses</li>
-                <li>{formatNumber(course.instructor.studentCount)} students</li>
+                <li>{plural(course.instructor.courseCount, "course")}</li>
+                <li>{plural(course.instructor.studentCount, "student")}</li>
               </ul>
             </div>
             <p className="mt-3 text-sm leading-relaxed">{course.instructor.bio}</p>
@@ -162,12 +167,16 @@ export function CourseDetail({
             breakdown={course.ratingBreakdown}
             reviews={course.reviews}
           />
+          {reviewForm}
         </div>
 
         {/* Pulled up over the dark banner; stays visible while scrolling. */}
         <aside aria-label="Buy this course" className="-mt-64">
           <div className="sticky top-24 overflow-hidden rounded-xl border bg-card shadow-xl">
-            <PreviewDialog title={`Preview: ${course.title}`}>
+            <PreviewDialog
+              title={`Preview: ${course.title}`}
+              lecture={course.sections.flatMap((s) => s.lectures).find((l) => l.freePreview)}
+            >
               <button
                 type="button"
                 className="group relative block aspect-video w-full"
@@ -195,10 +204,8 @@ export function CourseDetail({
               </button>
             </PreviewDialog>
             <div className="space-y-4 p-6">
-              <p className="font-display text-3xl font-extrabold">
-                {enrolled ? "You're enrolled" : formatPrice(course.price)}
-              </p>
-              <PurchaseActions free={course.price === 0} enrolled={enrolled} />
+              <p className="font-display text-3xl font-extrabold">{priceLabel}</p>
+              {purchase}
               <div>
                 <p className="mb-2 font-bold">This course includes</p>
                 <ul className="space-y-2 text-sm">

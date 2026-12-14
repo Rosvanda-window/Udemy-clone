@@ -40,8 +40,18 @@ export async function getSearchView(searchParams: SearchParamsRecord, categorySl
 }
 
 export async function getCourseView(slug: string) {
-  const course = await getCourse(slug);
-  if (!course) return null;
+  const found = await getCourse(slug);
+  if (!found) return null;
+  // The public page gets ready lectures only, and content only for free previews.
+  const course = {
+    ...found,
+    sections: found.sections.map((section) => ({
+      ...section,
+      lectures: section.lectures
+        .filter((l) => (l.status ?? "READY") === "READY")
+        .map((l) => (l.freePreview ? l : { ...l, article: undefined, videoUrl: undefined })),
+    })),
+  };
   const categories = await listCategories();
   const lectures = course.sections.flatMap((s) => s.lectures);
   return {

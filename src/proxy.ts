@@ -45,6 +45,7 @@ export const config = {
     "/payment/:path*",
     "/orders/:path*",
     "/account/:path*",
+    "/learn/:path*",
     "/instructor/:path*",
     "/admin/:path*",
   ],

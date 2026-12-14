@@ -326,6 +326,8 @@ export function mockCourseDetail(course: CourseSummary): CourseDetail {
 
   return {
     ...course,
+    instructorId: "",
+    status: "PUBLISHED",
     instructor,
     reviews,
     ratingBreakdown,

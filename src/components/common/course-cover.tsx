@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { BarChart3, Briefcase, Code2, Megaphone, PenTool, Server, Sprout } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -61,6 +62,28 @@ export function CourseCover({
       <style.Icon
         className="absolute bottom-[14%] left-[9%] size-[24%] text-white"
         strokeWidth={1.6}
+      />
+    </div>
+  );
+}
+
+/** The uploaded thumbnail, or the drawn cover when there is none. Fills its parent. */
+export function CourseThumbnail({
+  course,
+}: {
+  course: { slug: string; categorySlug?: string; thumbnailUrl: string | null };
+}) {
+  if (!course.thumbnailUrl)
+    return <CourseCover slug={course.slug} categorySlug={course.categorySlug} />;
+  return (
+    <div className="relative size-full">
+      <Image
+        src={course.thumbnailUrl}
+        alt=""
+        fill
+        sizes="360px"
+        unoptimized
+        className="object-cover"
       />
     </div>
   );

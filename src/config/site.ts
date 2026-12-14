@@ -14,6 +14,7 @@ export const protectedPrefixes = [
   "/payment",
   "/orders",
   "/account",
+  "/learn",
 ] as const;
 
 /** Routes that need a specific realm role (see src/proxy.ts). */
@@ -28,6 +29,13 @@ export const routes = {
   signIn: "/sign-in",
   signedOut: "/signed-out",
   myLearning: "/my-learning",
+  checkout: "/checkout",
+  payment: (id: string) => `/payment/${id}`,
+  learn: (courseId: string) => `/learn/${courseId}`,
+  lecture: (courseId: string, lectureId: string) => `/learn/${courseId}/lecture/${lectureId}`,
+  studioCourse: (courseId: string) => `/instructor/courses/${courseId}`,
+  studioNewCourse: "/instructor/courses/new",
+  performance: "/instructor/performance",
   wishlist: "/my-learning?tab=wishlist",
   cart: "/cart",
   orders: "/orders",

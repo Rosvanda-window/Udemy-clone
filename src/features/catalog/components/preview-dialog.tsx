@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { PlayCircle } from "lucide-react";
 
+import { VideoPlayer } from "@/components/common/video-player";
 import {
   Dialog,
   DialogContent,
@@ -11,17 +11,32 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-/** Free preview. The video player (Mux) replaces the placeholder when video is connected. */
-export function PreviewDialog({ title, children }: { title: string; children: ReactNode }) {
+import type { Lecture } from "../types";
+
+/** Free preview: the video, or the text of an article lecture. */
+export function PreviewDialog({
+  title,
+  lecture,
+  children,
+}: {
+  title: string;
+  lecture?: Lecture;
+  children: ReactNode;
+}) {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogTitle className="pr-8 text-lg font-bold">{title}</DialogTitle>
-        <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-md bg-wine text-white">
-          <PlayCircle className="size-16" strokeWidth={1.4} aria-hidden />
-          <p className="text-sm text-white/80">Sample screen. No video is connected yet.</p>
-        </div>
+        {lecture?.type === "ARTICLE" ? (
+          <p className="max-h-80 overflow-y-auto text-sm leading-relaxed whitespace-pre-line">
+            {lecture.article ?? "This sample article has no text yet."}
+          </p>
+        ) : (
+          <div className="overflow-hidden rounded-md bg-wine">
+            <VideoPlayer src={lecture?.videoUrl} title={title} />
+          </div>
+        )}
         <DialogDescription className="text-sm text-muted-foreground">
           Free preview lecture
         </DialogDescription>

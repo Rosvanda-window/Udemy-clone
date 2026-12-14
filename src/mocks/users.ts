@@ -1,60 +1,47 @@
-/**
- * Test accounts for AUTH_MODE=mock only. These are not real credentials.
- * Accounts created on the sign-up page live in memory and disappear when the server restarts.
- */
-import type { Role } from "@/lib/roles";
+/** Test accounts for AUTH_MODE=mock only. These are not real credentials. */
+import { db, nextId, type UserRecord } from "./db";
 
-export interface MockUser {
-  id: string;
-  name: string;
-  email: string;
-  password: string;
-  roles: Role[];
+export const demoUserIds = {
+  learner: "user-learner",
+  instructor: "user-instructor",
+  admin: "user-admin",
+} as const;
+
+export type DemoRole = keyof typeof demoUserIds;
+
+export function findDemoUser(role: string): UserRecord | undefined {
+  return role in demoUserIds ? findUserById(demoUserIds[role as DemoRole]) : undefined;
 }
 
-export const demoUsers = {
-  learner: {
-    id: "user-learner",
-    name: "Lina Learner",
-    email: "learner@rean.test",
-    password: "rean-test-only",
+export function findUserById(id: string): UserRecord | undefined {
+  return db().users.find((u) => u.id === id);
+}
+
+export function findMockUser(email: string): UserRecord | undefined {
+  const wanted = email.trim().toLowerCase();
+  return db().users.find((u) => u.email === wanted);
+}
+
+export function addMockUser(input: { name: string; email: string; password: string }): UserRecord {
+  const user: UserRecord = {
+    ...input,
+    email: input.email.trim().toLowerCase(),
+    id: nextId("user"),
     roles: ["LEARNER"],
-  },
-  instructor: {
-    id: "user-instructor",
-    name: "Dara Sok",
-    email: "instructor@rean.test",
-    password: "rean-test-only",
-    roles: ["LEARNER", "INSTRUCTOR"],
-  },
-  admin: {
-    id: "user-admin",
-    name: "Ada Admin",
-    email: "admin@rean.test",
-    password: "rean-test-only",
-    roles: ["LEARNER", "ADMIN"],
-  },
-} satisfies Record<string, MockUser>;
-
-export type DemoRole = keyof typeof demoUsers;
-
-const store = globalThis as typeof globalThis & { reanMockUsers?: Map<string, MockUser> };
-const users = (store.reanMockUsers ??= new Map(
-  Object.values(demoUsers).map((u) => [u.email, u as MockUser]),
-));
-
-export function findMockUser(email: string): MockUser | undefined {
-  return users.get(email.trim().toLowerCase());
-}
-
-export function addMockUser(input: { name: string; email: string; password: string }): MockUser {
-  const email = input.email.trim().toLowerCase();
-  const user: MockUser = { ...input, email, id: `user-${users.size + 1}`, roles: ["LEARNER"] };
-  users.set(email, user);
+    headline: "",
+    bio: "",
+    avatarUrl: null,
+    createdAt: new Date().toISOString(),
+  };
+  db().users.push(user);
+  db().notifications.push({
+    id: nextId("note"),
+    userId: user.id,
+    title: "Welcome to Rean",
+    body: "Your account is ready.",
+    href: "/",
+    createdAt: user.createdAt,
+    read: false,
+  });
   return user;
-}
-
-/** The test learner already owns one free course, to show the "Go to course" state. */
-export function isMockEnrolled(email: string | null | undefined, courseSlug: string): boolean {
-  return email === demoUsers.learner.email && courseSlug === "introduction-to-python-programming";
 }

@@ -1,16 +1,27 @@
 {
   "$comment": "Each frontend API: mocked | live. Update when a feature's api.ts switches from src/mocks/ to the gateway.",
   "apis": {
-    "categories.list": { "service": "course-service", "status": "mocked", "mock": "src/mocks/catalog.ts" },
-    "courses.list": { "service": "course-service", "status": "mocked", "mock": "src/mocks/catalog.ts" },
-    "courses.search": { "service": "course-service", "status": "mocked", "mock": "src/mocks/catalog.ts" },
-    "courses.detail": { "service": "course-service", "status": "mocked", "mock": null },
-    "users.me": { "service": "user-service", "status": "mocked", "mock": null },
-    "cart": { "service": "order-service", "status": "mocked", "mock": null },
-    "wishlist": { "service": "order-service", "status": "mocked", "mock": null },
-    "orders": { "service": "order-service", "status": "mocked", "mock": null },
-    "payments": { "service": "payment-service", "status": "mocked", "mock": null },
-    "enrollments": { "service": "learning-service", "status": "mocked", "mock": null },
-    "notifications": { "service": "notification-service", "status": "mocked", "mock": null }
+    "categories.list": { "service": "course-service", "status": "mocked", "mock": "src/mocks/db.ts" },
+    "courses.list": { "service": "course-service", "status": "mocked", "mock": "src/mocks/db.ts" },
+    "courses.search": { "service": "course-service", "status": "mocked", "mock": "src/mocks/db.ts" },
+    "courses.detail": { "service": "course-service", "status": "mocked", "mock": "src/mocks/db.ts" },
+    "users.me": { "service": "user-service", "status": "mocked", "mock": "src/mocks/db.ts" },
+    "cart": { "service": "order-service", "status": "mocked", "mock": "src/mocks/backend/commerce.ts" },
+    "wishlist": { "service": "order-service", "status": "mocked", "mock": "src/mocks/backend/commerce.ts" },
+    "orders": { "service": "order-service", "status": "mocked", "mock": "src/mocks/backend/commerce.ts" },
+    "payments": { "service": "payment-service", "status": "mocked", "mock": "src/mocks/backend/commerce.ts" },
+    "enrollments": { "service": "learning-service", "status": "mocked", "mock": "src/mocks/backend/commerce.ts" },
+    "notifications": { "service": "notification-service", "status": "mocked", "mock": "src/mocks/db.ts" },
+    "users.instructorApplications": { "service": "user-service", "status": "mocked", "mock": "src/mocks/backend/admin.ts" },
+    "admin.users": { "service": "user-service", "status": "mocked", "mock": "src/mocks/db.ts" },
+    "admin.categories": { "service": "course-service", "status": "mocked", "mock": "src/mocks/backend/admin.ts" },
+    "admin.courseReviews": { "service": "course-service", "status": "mocked", "mock": "src/mocks/backend/admin.ts" },
+    "admin.orders": { "service": "order-service", "status": "mocked", "mock": "src/mocks/db.ts" },
+    "studio.courses": { "service": "course-service", "status": "mocked", "mock": "src/mocks/backend/studio.ts" },
+    "uploads": { "service": "course-service", "status": "mocked", "mock": "src/app/api/mock/upload" },
+    "progress": { "service": "learning-service", "status": "mocked", "mock": "src/mocks/backend/learning.ts" },
+    "reviews": { "service": "learning-service", "status": "mocked", "mock": "src/mocks/backend/learning.ts" },
+    "certificates": { "service": "learning-service", "status": "mocked", "mock": "src/features/learning" },
+    "analytics.instructor": { "service": "order-service", "status": "mocked", "mock": "src/mocks/db.ts" }
   }
 }

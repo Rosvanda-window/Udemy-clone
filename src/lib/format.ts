@@ -15,6 +15,21 @@ export function formatPrice(amount: number | string | null | undefined): string 
   return usd.format(value);
 }
 
+/** Amounts of money that are not prices: 0 is "$0.00", not "Free". */
+export function formatMoney(amount: number): string {
+  return usd.format(amount);
+}
+
+/** `1 lecture`, `1,200 lectures`. */
+export function plural(count: number, word: string): string {
+  return `${formatNumber(count)} ${word}${count === 1 ? "" : "s"}`;
+}
+
+/** USD amounts are kept to 2 decimals, half-up. */
+export function roundMoney(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
 /** `4.567` → `4.6` (always one decimal). */
 export function formatRating(rating: number | null | undefined): string {
   if (rating === null || rating === undefined || !Number.isFinite(rating)) return "0.0";
