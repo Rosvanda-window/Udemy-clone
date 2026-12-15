@@ -1,0 +1,54 @@
+import "server-only";
+
+import { redirect } from "next/navigation";
+
+import { auth } from "@/auth";
+import { env } from "@/config/env";
+import { routes } from "@/config/site";
+import type { Role } from "@/lib/roles";
+import { findUserById } from "@/mocks/users";
+
+export interface CurrentUser {
+  id: string;
+  name: string;
+  email: string;
+  roles: Role[];
+  image: string | null;
+}
+
+/** The signed-in user, or null. Roles come from the session, as they would from Keycloak. */
+export async function getCurrentUser(): Promise<CurrentUser | null> {
+  const session = await auth();
+  if (!session?.user || session.error === "RefreshTokenError") return null;
+  const profile = env.useMocks ? findUserById(session.user.id) : undefined;
+  // A mock account created before a server restart no longer exists.
+  if (env.authMode === "mock" && !profile) return null;
+  return {
+    id: session.user.id,
+    name: profile?.name ?? session.user.name ?? session.user.email ?? "Learner",
+    email: profile?.email ?? session.user.email ?? "",
+    roles: session.roles,
+    image: profile?.avatarUrl ?? session.user.image ?? null,
+  };
+}
+
+export async function requireUser(callbackUrl = "/"): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect(`${routes.signIn}?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+  return user;
+}
+
+/** For buying and learning writes: admin accounts can't do these. */
+export async function requireLearner(callbackUrl = "/"): Promise<CurrentUser> {
+  const user = await requireUser(callbackUrl);
+  if (user.roles.includes("ADMIN")) redirect(routes.admin);
+  return user;
+}
+
+export async function requireRole(role: Role, callbackUrl = "/"): Promise<CurrentUser> {
+  const user = await requireUser(callbackUrl);
+  // Admins don't teach, even if the account also has the instructor role.
+  if (role === "INSTRUCTOR" && user.roles.includes("ADMIN")) redirect(routes.admin);
+  if (!user.roles.includes(role)) redirect(routes.home);
+  return user;
+}
