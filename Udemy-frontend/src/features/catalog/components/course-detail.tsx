@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Award, Check, FileText, Infinity as InfinityIcon, PlayCircle, Video } from "lucide-react";
@@ -182,18 +182,22 @@ export function CourseDetail({
                 className="group relative block aspect-video w-full"
                 aria-label="Play the free preview"
               >
-                {course.thumbnailUrl ? (
-                  <Image
-                    src={course.thumbnailUrl}
-                    alt=""
-                    fill
-                    sizes="360px"
-                    unoptimized
-                    className="object-cover"
-                  />
-                ) : (
-                  <CourseCover slug={course.slug} categorySlug={course.categorySlug} />
-                )}
+                <ViewTransition name={`course-thumb-${course.slug}`} share="morph" default="none">
+                  <span className="absolute inset-0 block">
+                    {course.thumbnailUrl ? (
+                      <Image
+                        src={course.thumbnailUrl}
+                        alt=""
+                        fill
+                        sizes="360px"
+                        unoptimized
+                        className="object-cover"
+                      />
+                    ) : (
+                      <CourseCover slug={course.slug} categorySlug={course.categorySlug} />
+                    )}
+                  </span>
+                </ViewTransition>
                 <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-white">
                   <PlayCircle
                     className="size-16 transition-transform group-hover:scale-110"

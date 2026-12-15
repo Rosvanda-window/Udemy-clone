@@ -33,6 +33,10 @@ export function addMockUser(input: { name: string; email: string; password: stri
     avatarUrl: null,
     createdAt: new Date().toISOString(),
   };
+  return insertUser(user);
+}
+
+function insertUser(user: UserRecord): UserRecord {
   db().users.push(user);
   db().notifications.push({
     id: nextId("note"),
@@ -43,5 +47,34 @@ export function addMockUser(input: { name: string; email: string; password: stri
     createdAt: user.createdAt,
     read: false,
   });
+  return user;
+}
+
+/**
+ * Keycloak login with mock data: the mock backend needs a record for the signed-in person.
+ * Keycloak stays in charge of email and roles; the name can still be edited on the profile page.
+ */
+export function syncKeycloakUser(input: {
+  id: string;
+  name: string;
+  email: string;
+  roles: UserRecord["roles"];
+}): UserRecord {
+  const email = input.email.trim().toLowerCase();
+  const user =
+    findUserById(input.id) ??
+    insertUser({
+      id: input.id,
+      name: input.name,
+      email,
+      password: "",
+      roles: [],
+      headline: "",
+      bio: "",
+      avatarUrl: null,
+      createdAt: new Date().toISOString(),
+    });
+  user.email = email;
+  user.roles = [...input.roles];
   return user;
 }

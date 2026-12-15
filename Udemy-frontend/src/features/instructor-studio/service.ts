@@ -42,9 +42,9 @@ export async function createCourse(
   });
   if (!valid) return actionError("Check the highlighted fields.", fieldErrors);
   let id = "";
-  const result = await attempt(() => {
+  const result = await attempt(async () => {
     checkCategory(values.categorySlug);
-    id = studioApi.createCourse(instructorId, values.title, values.categorySlug).id;
+    id = await studioApi.createCourse(instructorId, values.title, values.categorySlug);
   });
   return { ...result, data: id };
 }
@@ -66,9 +66,9 @@ export async function saveBasics(
   });
   if (!valid) return actionError("Check the highlighted fields.", fieldErrors);
   const thumbnail = getString(formData, "thumbnailUrl");
-  return attempt(() => {
+  return attempt(async () => {
     checkCategory(values.categorySlug);
-    studioApi.saveBasics(instructorId, courseId, {
+    await studioApi.saveBasics(instructorId, courseId, {
       title: values.title,
       subtitle: values.subtitle,
       categorySlug: values.categorySlug,
@@ -80,7 +80,7 @@ export async function saveBasics(
       whatYouWillLearn: lines(values.whatYouWillLearn),
       requirements: lines(values.requirements),
     });
-    studioApi.setThumbnail(
+    await studioApi.setThumbnail(
       instructorId,
       courseId,
       thumbnail.startsWith(mockFileUrl("")) ? thumbnail : null,
@@ -180,11 +180,11 @@ export function attachVideo(
   name: string,
   seconds: number,
 ): Promise<ActionResult> {
-  return attempt(() => {
+  return attempt(async () => {
     const file = uploadedFile(instructorId, fileId, "video");
     // The player reads the type from the file extension.
     const extension = file.type === "video/quicktime" ? "mov" : file.type.slice("video/".length);
-    studioApi.attachVideo(
+    await studioApi.attachVideo(
       instructorId,
       courseId,
       lectureId,

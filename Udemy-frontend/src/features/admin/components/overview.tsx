@@ -8,7 +8,7 @@ import { formatMoney, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { overviewRanges, type OverviewView } from "../service";
-import { OverviewChart } from "./overview-chart";
+import { OverviewChart } from "./lazy-overview-chart";
 
 const panel = "rounded-2xl border bg-card p-5";
 

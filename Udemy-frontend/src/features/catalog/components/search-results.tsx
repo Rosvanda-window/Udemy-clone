@@ -1,7 +1,9 @@
+import { ViewTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, SearchX } from "lucide-react";
 
+import { LinkPending } from "@/components/common/link-pending";
 import { CourseCover } from "@/components/common/course-cover";
 import { Stagger, StaggerItem } from "@/components/common/motion";
 import { RatingStars } from "@/components/common/rating-stars";
@@ -13,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 import { levelLabels } from "../filters";
 import type { Category, CourseSearchParams, CourseSummary, PageResult } from "../types";
-import { SearchFilters, SortMenu } from "./search-filters";
+import { ActiveFilters, SearchFilters, SortMenu } from "./search-filters";
 
 function pageHref(pathname: string, searchParams: SearchParamsRecord, page: number): string {
   const params = new URLSearchParams();
@@ -31,20 +33,23 @@ function ResultRow({ course }: { course: CourseSummary }) {
       href={routes.course(course.slug)}
       className="group grid grid-cols-[260px_1fr_90px] gap-4 border-b py-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
-      <div className="relative aspect-video overflow-hidden rounded-md">
-        {course.thumbnailUrl ? (
-          <Image
-            src={course.thumbnailUrl}
-            alt=""
-            fill
-            sizes="260px"
-            unoptimized
-            className="object-cover"
-          />
-        ) : (
-          <CourseCover slug={course.slug} categorySlug={course.categorySlug} />
-        )}
-      </div>
+      <ViewTransition name={`course-thumb-${course.slug}`} share="morph" default="none">
+        <div className="relative aspect-video overflow-hidden rounded-md">
+          {course.thumbnailUrl ? (
+            <Image
+              src={course.thumbnailUrl}
+              alt=""
+              fill
+              sizes="260px"
+              unoptimized
+              className="object-cover"
+            />
+          ) : (
+            <CourseCover slug={course.slug} categorySlug={course.categorySlug} />
+          )}
+          <LinkPending />
+        </div>
+      </ViewTransition>
       <div className="min-w-0 space-y-1">
         <h3 className="text-base leading-snug font-bold group-hover:underline">{course.title}</h3>
         <p className="text-sm">{course.subtitle}</p>
@@ -101,6 +106,10 @@ export function SearchResults({
             <SortMenu value={params.sort} />
             <p className="text-sm font-bold text-muted-foreground">{count}</p>
           </div>
+          <ActiveFilters
+            params={params}
+            categories={pathname === routes.search ? categories : []}
+          />
 
           {result.items.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-20 text-center">

@@ -104,7 +104,11 @@ export default async function MyLearningPage({
                 <CourseCard course={course} />
                 <div className="flex gap-2">
                   {course.price > 0 && (
-                    <ActionButton size="sm" action={moveToCartAction.bind(null, course.id)}>
+                    <ActionButton
+                      size="sm"
+                      pendingLabel="Moving…"
+                      action={moveToCartAction.bind(null, course.id)}
+                    >
                       Move to cart
                     </ActionButton>
                   )}
@@ -112,6 +116,8 @@ export default async function MyLearningPage({
                     size="sm"
                     variant="ghost"
                     action={setWishlistAction.bind(null, course.id, false)}
+                    undo={setWishlistAction.bind(null, course.id, true)}
+                    pendingLabel="Removing…"
                   >
                     Remove
                   </ActionButton>

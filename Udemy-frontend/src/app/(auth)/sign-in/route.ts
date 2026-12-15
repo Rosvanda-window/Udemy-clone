@@ -19,6 +19,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Next.js also fetches links in the background. Passing that on to Keycloak (another origin)
+  // fails, and would start a login nobody asked for. An empty answer makes a real click load this
+  // address as a normal page.
+  const fetchMode = request.headers.get("sec-fetch-mode");
+  if (fetchMode && fetchMode !== "navigate") return new Response(null, { status: 204 });
+
   // signIn throws a redirect to Keycloak. Roles are only known afterwards, so /signed-in
   // picks the landing page.
   await signIn(

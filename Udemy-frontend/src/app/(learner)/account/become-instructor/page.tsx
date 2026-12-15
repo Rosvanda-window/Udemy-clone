@@ -83,7 +83,7 @@ export default async function BecomeInstructorPage() {
               hint="At least 30 characters."
               defaultValue={application?.bio ?? profile.bio}
             />
-            <SubmitButton>Send application</SubmitButton>
+            <SubmitButton pendingLabel="Sending…">Send application</SubmitButton>
           </ActionForm>
         </>
       )}

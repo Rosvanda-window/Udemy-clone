@@ -3,6 +3,9 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
+import { X } from "lucide-react";
+
+import { Spinner } from "@/components/common/action-form";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -102,6 +105,7 @@ export function SearchFilters({
   const { searchParams, change, pending } = useUrlFilters();
   const [min, setMin] = useState(params.minPrice?.toString() ?? "");
   const [max, setMax] = useState(params.maxPrice?.toString() ?? "");
+  const [rangeError, setRangeError] = useState<string | null>(null);
 
   const setSingle = (key: string, value: string) =>
     change((p) => (value === "any" ? p.delete(key) : p.set(key, value)));
@@ -115,6 +119,11 @@ export function SearchFilters({
 
   const applyRange = (event: FormEvent) => {
     event.preventDefault();
+    if (min && max && Number(min) > Number(max)) {
+      setRangeError("Lowest price can't be higher than the highest price.");
+      return;
+    }
+    setRangeError(null);
     change((p) => {
       for (const [key, value] of [
         ["min", min],
@@ -135,6 +144,11 @@ export function SearchFilters({
       aria-busy={pending}
       className={cn("transition-opacity", pending && "opacity-60")}
     >
+      {pending && (
+        <p role="status" className="mb-2 flex items-center gap-2 text-sm text-muted-foreground">
+          <Spinner /> Updating results…
+        </p>
+      )}
       {hasFilters && (
         <Button
           variant="link"
@@ -142,6 +156,7 @@ export function SearchFilters({
           onClick={() => {
             setMin("");
             setMax("");
+            setRangeError(null);
             change((p) => filterKeys.forEach((k) => p.delete(k)));
           }}
         >
@@ -249,6 +264,8 @@ export function SearchFilters({
             step="0.01"
             inputMode="decimal"
             aria-label="Lowest price in USD"
+            aria-invalid={Boolean(rangeError)}
+            aria-describedby={rangeError ? "price-range-error" : undefined}
             placeholder="Min $"
             value={min}
             onChange={(e) => setMin(e.target.value)}
@@ -259,6 +276,8 @@ export function SearchFilters({
             step="0.01"
             inputMode="decimal"
             aria-label="Highest price in USD"
+            aria-invalid={Boolean(rangeError)}
+            aria-describedby={rangeError ? "price-range-error" : undefined}
             placeholder="Max $"
             value={max}
             onChange={(e) => setMax(e.target.value)}
@@ -267,7 +286,78 @@ export function SearchFilters({
             Apply
           </Button>
         </form>
+        {rangeError && (
+          <p id="price-range-error" role="alert" className="text-sm text-destructive">
+            {rangeError}
+          </p>
+        )}
       </Group>
     </aside>
+  );
+}
+
+/** One removable chip per active filter, shown above the results. */
+export function ActiveFilters({
+  params,
+  categories,
+}: {
+  params: CourseSearchParams;
+  categories: Category[];
+}) {
+  const { change } = useUrlFilters();
+  const chips: Array<{ label: string; remove: (p: URLSearchParams) => void }> = [];
+
+  const category = categories.find((c) => c.slug === params.categorySlug);
+  if (category) chips.push({ label: category.name, remove: (p) => p.delete("category") });
+  if (params.minRating)
+    chips.push({
+      label: `${params.minRating.toFixed(1)} and up`,
+      remove: (p) => p.delete("rating"),
+    });
+  for (const level of params.levels)
+    chips.push({
+      label: levelLabels[level],
+      remove: (p) => {
+        const rest = p.getAll("level").filter((v) => v !== level);
+        p.delete("level");
+        rest.forEach((v) => p.append("level", v));
+      },
+    });
+  for (const language of params.languages)
+    chips.push({
+      label: language,
+      remove: (p) => {
+        const rest = p.getAll("language").filter((v) => v !== language);
+        p.delete("language");
+        rest.forEach((v) => p.append("language", v));
+      },
+    });
+  if (params.priceType)
+    chips.push({
+      label: params.priceType === "free" ? "Free" : "Paid",
+      remove: (p) => p.delete("price"),
+    });
+  if (params.minPrice !== undefined)
+    chips.push({ label: `From $${params.minPrice}`, remove: (p) => p.delete("min") });
+  if (params.maxPrice !== undefined)
+    chips.push({ label: `Up to $${params.maxPrice}`, remove: (p) => p.delete("max") });
+
+  if (chips.length === 0) return null;
+  return (
+    <ul aria-label="Active filters" className="flex flex-wrap gap-2 pt-4">
+      {chips.map((chip) => (
+        <li key={chip.label}>
+          <button
+            type="button"
+            onClick={() => change(chip.remove)}
+            aria-label={`Remove filter: ${chip.label}`}
+            className="flex items-center gap-1.5 rounded-full border border-foreground px-3 py-1 text-sm font-bold outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            {chip.label}
+            <X className="size-3.5" aria-hidden />
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }

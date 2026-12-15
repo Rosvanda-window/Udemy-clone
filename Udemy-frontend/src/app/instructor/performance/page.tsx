@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { routes } from "@/config/site";
-import { SalesChart } from "@/features/instructor-dashboard/components/sales-chart";
+import { SalesChart } from "@/features/instructor-dashboard/components/lazy-sales-chart";
 import { getPerformanceView } from "@/features/instructor-dashboard/service";
 import { formatDate, formatMoney, formatNumber, formatRating } from "@/lib/format";
 import { requireRole } from "@/lib/session";

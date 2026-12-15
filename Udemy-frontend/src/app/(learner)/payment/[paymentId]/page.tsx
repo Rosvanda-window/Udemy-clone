@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { routes } from "@/config/site";
+import { placeOrderAction } from "@/features/checkout/actions";
 import { PaymentCard } from "@/features/payment/components/payment-card";
 import { getPaymentView } from "@/features/payment/service";
 import { isApiError } from "@/lib/api-error";
@@ -17,5 +18,5 @@ export default async function PaymentPage({ params }: { params: Promise<{ paymen
     throw error;
   });
 
-  return <PaymentCard {...view} />;
+  return <PaymentCard {...view} retry={placeOrderAction} />;
 }

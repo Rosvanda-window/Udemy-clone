@@ -128,12 +128,3 @@ export const api = {
   delete: <T>(path: string, options?: Omit<ApiRequestOptions, "method" | "body">) =>
     apiFetch<T>(path, { ...options, method: "DELETE" }),
 };
-
-/** Spring `Page<T>` as returned by list endpoints. */
-export interface PageResponse<T> {
-  content: T[];
-  totalElements: number;
-  totalPages: number;
-  number: number;
-  size: number;
-}

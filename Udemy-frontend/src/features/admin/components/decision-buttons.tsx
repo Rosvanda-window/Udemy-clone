@@ -21,9 +21,16 @@ export function DecisionButtons({
         action={reject}
         destructive
       >
-        <TextAreaField name="reason" label="Reason" hint="The applicant sees this." />
+        <TextAreaField
+          name="reason"
+          label="Reason"
+          required
+          hint="5 to 500 characters. The applicant sees this."
+        />
       </DialogForm>
-      <ActionButton action={approve}>Approve</ActionButton>
+      <ActionButton pendingLabel="Approving…" action={approve}>
+        Approve
+      </ActionButton>
     </div>
   );
 }

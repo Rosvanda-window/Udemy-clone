@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -105,6 +105,20 @@ export function PlayerView(props: PlayerViewProps) {
     });
   };
 
+  // Shortcuts: N next lecture, P previous lecture (not while typing in a field).
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (target.closest("input, textarea, select, [contenteditable], mux-player")) return;
+      const key = event.key.toLowerCase();
+      if (key === "n" && next) router.push(routes.lecture(courseId, next.id));
+      if (key === "p" && previous) router.push(routes.lecture(courseId, previous.id));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [courseId, next, previous, router]);
+
   const certificate = `${routes.learn(courseId)}/certificate`;
 
   return (
@@ -174,7 +188,19 @@ export function PlayerView(props: PlayerViewProps) {
                   key={lecture.id}
                   src={lecture.videoUrl}
                   title={lecture.title}
-                  onEnded={() => toggle(lecture.id, true)}
+                  resumeKey={`${courseId}:${lecture.id}`}
+                  onEnded={() => {
+                    toggle(lecture.id, true);
+                    if (next) {
+                      toast("Lecture complete", {
+                        duration: 10_000,
+                        action: {
+                          label: "Play next",
+                          onClick: () => router.push(routes.lecture(courseId, next.id)),
+                        },
+                      });
+                    }
+                  }}
                 />
               </div>
             </div>
@@ -194,6 +220,7 @@ export function PlayerView(props: PlayerViewProps) {
                 onClick={() => router.push(routes.lecture(courseId, previous.id))}
               >
                 <ChevronLeft aria-hidden /> Previous
+                <kbd className="ml-1 rounded border px-1 text-xs text-muted-foreground">P</kbd>
               </Button>
             ) : (
               <span />
@@ -209,7 +236,9 @@ export function PlayerView(props: PlayerViewProps) {
                 variant="outline"
                 onClick={() => router.push(routes.lecture(courseId, next.id))}
               >
-                Next <ChevronRight aria-hidden />
+                Next
+                <kbd className="ml-1 rounded border px-1 text-xs text-muted-foreground">N</kbd>
+                <ChevronRight aria-hidden />
               </Button>
             ) : (
               <span />

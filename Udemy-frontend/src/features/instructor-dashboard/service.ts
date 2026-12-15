@@ -4,8 +4,11 @@ import { env } from "@/config/env";
 import { roundMoney } from "@/lib/format";
 
 import { getInstructorSales } from "./api";
+import * as live from "./live";
 
 export async function getPerformanceView(instructorId: string) {
+  // Live mode reads the numbers order-service has already added up.
+  if (!env.useMocks) return live.getPerformanceView();
   const { courses, sales, enrollments, reviews } = await getInstructorSales(instructorId);
   const sum = (values: number[]) => roundMoney(values.reduce((total, v) => total + v, 0));
   const days = Array.from({ length: 30 }, (_, i) =>

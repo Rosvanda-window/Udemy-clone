@@ -4,4 +4,9 @@
 
 Switch an entry to `live` in the same ticket that connects the feature's `api.ts` to the gateway. Auth is not listed: `AUTH_MODE` chooses between local test accounts (`mock`) and Keycloak.
 
-As of T0.4 every API is `mocked`.
+`both` means the feature works either way: `USE_MOCKS=true` keeps using `src/mocks/`,
+and `USE_MOCKS=false` sends every call to the gateway. The live code of a feature sits
+next to its `api.ts`, in `live.ts`.
+
+Still `mocked` in both modes: uploads (needs S3 and Mux), the notification bell
+(no backend) and the certificate PDF (built by this app).

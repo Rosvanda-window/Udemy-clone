@@ -60,7 +60,11 @@ export function PurchaseActions({
         </Button>
       )}
       {state === "buy" && (
-        <ActionButton className={big} action={free ? enrol : addToCart}>
+        <ActionButton
+          className={big}
+          pendingLabel={free ? "Enrolling…" : "Adding…"}
+          action={free ? enrol : addToCart}
+        >
           {label}
         </ActionButton>
       )}

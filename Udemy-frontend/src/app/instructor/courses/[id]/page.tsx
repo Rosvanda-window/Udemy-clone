@@ -15,7 +15,7 @@ import { ImageUpload } from "@/components/common/image-upload";
 import { PageHeader, StatusBadge } from "@/components/common/page-parts";
 import { routes } from "@/config/site";
 import { saveBasicsAction, submitForReviewAction } from "@/features/instructor-studio/actions";
-import { CurriculumEditor } from "@/features/instructor-studio/components/curriculum-editor";
+import { CurriculumEditor } from "@/features/instructor-studio/components/lazy-curriculum-editor";
 import { PricingForm } from "@/features/instructor-studio/components/pricing-form";
 import { getEditorView } from "@/features/instructor-studio/service";
 import { requireRole } from "@/lib/session";

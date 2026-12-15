@@ -6,7 +6,7 @@ import { auth } from "@/auth";
 import { env } from "@/config/env";
 import { routes } from "@/config/site";
 import type { Role } from "@/lib/roles";
-import { findUserById } from "@/mocks/users";
+import { findUserById, syncKeycloakUser } from "@/mocks/users";
 
 export interface CurrentUser {
   id: string;
@@ -20,9 +20,17 @@ export interface CurrentUser {
 export async function getCurrentUser(): Promise<CurrentUser | null> {
   const session = await auth();
   if (!session?.user || session.error === "RefreshTokenError") return null;
-  const profile = env.useMocks ? findUserById(session.user.id) : undefined;
+  let profile = env.useMocks ? findUserById(session.user.id) : undefined;
   // A mock account created before a server restart no longer exists.
   if (env.authMode === "mock" && !profile) return null;
+  if (env.useMocks && env.authMode === "keycloak") {
+    profile = syncKeycloakUser({
+      id: session.user.id,
+      name: session.user.name ?? session.user.email ?? "Learner",
+      email: session.user.email ?? "",
+      roles: session.roles,
+    });
+  }
   return {
     id: session.user.id,
     name: profile?.name ?? session.user.name ?? session.user.email ?? "Learner",

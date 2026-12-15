@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CircleCheck, TimerOff } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { CircleCheck, Copy, TimerOff } from "lucide-react";
 import { motion } from "motion/react";
 import { QRCodeSVG } from "qrcode.react";
+import { toast } from "sonner";
 
 import { ActionButton } from "@/components/common/action-form";
 import { Button } from "@/components/ui/button";
@@ -12,7 +14,9 @@ import { brand } from "@/config/brand";
 import { routes } from "@/config/site";
 import { usePolling } from "@/hooks/usePolling";
 import { formatDuration, formatPrice } from "@/lib/format";
+import type { ActionResult } from "@/lib/action-result";
 import { springs } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 import { paymentStatusAction, simulatePaymentAction } from "../actions";
 
@@ -24,7 +28,14 @@ interface PaymentCardProps {
   qr: string;
   expiresAt: number;
   initialStatus: "PENDING" | "PAID" | "EXPIRED";
+  /** Mock mode: show buttons that stand in for the bank. */
+  testMode: boolean;
+  /** Starts a new order from the same cart (used after the QR expires). */
+  retry: () => Promise<ActionResult>;
 }
+
+const REDIRECT_AFTER_PAID_MS = 4000;
+const LOW_TIME_SECONDS = 60;
 
 /** KHQR payment. Only the server decides whether it was paid; this component just asks. */
 export function PaymentCard({
@@ -35,7 +46,10 @@ export function PaymentCard({
   qr,
   expiresAt,
   initialStatus,
+  testMode,
+  retry,
 }: PaymentCardProps) {
+  const router = useRouter();
   const { data } = usePolling(() => paymentStatusAction(paymentId), {
     intervalMs: 3000,
     until: (status) => status !== "PENDING",
@@ -52,6 +66,21 @@ export function PaymentCard({
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    if (status !== "PAID") return;
+    const timer = setTimeout(() => router.push(routes.myLearning), REDIRECT_AFTER_PAID_MS);
+    return () => clearTimeout(timer);
+  }, [status, router]);
+
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(qr);
+      toast.success("Payment code copied");
+    } catch {
+      toast.error("Couldn't copy. Scan the QR code instead.");
+    }
+  };
+
   const secondsLeft = now === null ? null : Math.max(0, Math.ceil((expiresAt - now) / 1000));
 
   return (
@@ -64,27 +93,49 @@ export function PaymentCard({
           <div className="mx-auto w-fit rounded-xl border p-4">
             <QRCodeSVG value={qr} size={200} level="M" title="KHQR code" />
           </div>
-          <p role="timer" className="mt-3 text-lg font-bold">
+          <p
+            role="timer"
+            className={cn(
+              "mt-3 text-lg font-bold",
+              secondsLeft !== null && secondsLeft <= LOW_TIME_SECONDS && "text-destructive",
+            )}
+          >
             {secondsLeft === null ? "…" : formatDuration(secondsLeft, "clock")}
           </p>
+          {secondsLeft !== null && secondsLeft <= LOW_TIME_SECONDS && (
+            <p role="status" className="text-sm font-bold text-destructive">
+              Less than a minute left. Finish paying now.
+            </p>
+          )}
           <p className="text-sm text-muted-foreground">
             Scan with any Bakong-supported banking app
           </p>
-          <div className="mt-5 rounded-lg bg-secondary p-4 text-sm">
-            <p className="font-bold">Test mode: this sample code can&apos;t be paid</p>
-            <div className="mt-3 flex justify-center gap-2">
-              <ActionButton size="sm" action={() => simulatePaymentAction(paymentId, "PAID")}>
-                Simulate payment
-              </ActionButton>
-              <ActionButton
-                size="sm"
-                variant="outline"
-                action={() => simulatePaymentAction(paymentId, "EXPIRED")}
-              >
-                Simulate expiry
-              </ActionButton>
+          <Button type="button" variant="ghost" size="sm" className="mt-1" onClick={copyCode}>
+            <Copy aria-hidden />
+            Copy payment code
+          </Button>
+          {testMode && (
+            <div className="mt-5 rounded-lg bg-secondary p-4 text-sm">
+              <p className="font-bold">Test mode: this sample code can&apos;t be paid</p>
+              <div className="mt-3 flex justify-center gap-2">
+                <ActionButton
+                  size="sm"
+                  pendingLabel="Paying…"
+                  action={() => simulatePaymentAction(paymentId, "PAID")}
+                >
+                  Simulate payment
+                </ActionButton>
+                <ActionButton
+                  size="sm"
+                  variant="outline"
+                  pendingLabel="Expiring…"
+                  action={() => simulatePaymentAction(paymentId, "EXPIRED")}
+                >
+                  Simulate expiry
+                </ActionButton>
+              </div>
             </div>
-          </div>
+          )}
         </>
       )}
       {status === "PAID" && (
@@ -97,8 +148,11 @@ export function PaymentCard({
             <CircleCheck className="mx-auto size-20 text-emerald-700" aria-hidden />
           </motion.div>
           <h1 className="text-2xl font-bold">Payment successful</h1>
+          <p role="status" className="text-sm text-muted-foreground">
+            Taking you to My Learning…
+          </p>
           <Button asChild className="h-12 w-full text-base font-bold">
-            <Link href={routes.myLearning}>Go to My Learning</Link>
+            <Link href={routes.myLearning}>Go to My Learning now</Link>
           </Button>
         </div>
       )}
@@ -109,7 +163,14 @@ export function PaymentCard({
           <p className="text-sm text-muted-foreground">
             The order was cancelled. Your cart is still there.
           </p>
-          <Button asChild className="h-12 w-full text-base font-bold">
+          <ActionButton
+            className="h-12 w-full text-base font-bold"
+            pendingLabel="Creating a new code…"
+            action={retry}
+          >
+            Try again with a new code
+          </ActionButton>
+          <Button asChild variant="outline" className="h-12 w-full text-base font-bold">
             <Link href={routes.cart}>Back to cart</Link>
           </Button>
         </div>

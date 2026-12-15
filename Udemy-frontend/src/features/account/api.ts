@@ -1,9 +1,13 @@
 import "server-only";
 
+import { env } from "@/config/env";
 import { assertMocks, fail, userById } from "@/mocks/backend/common";
 import { db, nextId } from "@/mocks/db";
 
+import * as live from "./live";
+
 export async function getProfile(userId: string) {
+  if (!env.useMocks) return live.getProfile();
   assertMocks();
   const { name, email, headline, bio, avatarUrl, roles } = userById(userId);
   return { name, email, headline, bio, avatarUrl, roles: [...roles] };
@@ -13,6 +17,7 @@ export async function updateProfile(
   userId: string,
   input: { name: string; headline: string; bio: string; avatarUrl: string | null },
 ) {
+  if (!env.useMocks) return live.updateProfile(input);
   assertMocks();
   Object.assign(userById(userId), input);
   // Courses show the instructor's current name.
@@ -21,6 +26,7 @@ export async function updateProfile(
 }
 
 export async function getLatestApplication(userId: string) {
+  if (!env.useMocks) return live.getLatestApplication();
   assertMocks();
   return (
     db()
@@ -33,6 +39,7 @@ export async function createApplication(
   userId: string,
   input: { headline: string; bio: string; expertise: string },
 ) {
+  if (!env.useMocks) return live.createApplication(input);
   assertMocks();
   const latest = await getLatestApplication(userId);
   if (latest?.status === "PENDING")

@@ -138,6 +138,8 @@ export default async function InstructorCoursesPage({
                     size="sm"
                     variant="ghost"
                     action={setPublishedAction.bind(null, course.id, false)}
+                    undo={setPublishedAction.bind(null, course.id, true)}
+                    pendingLabel="Unpublishing…"
                   >
                     Unpublish
                   </ActionButton>
@@ -147,6 +149,8 @@ export default async function InstructorCoursesPage({
                     size="sm"
                     variant="ghost"
                     action={setPublishedAction.bind(null, course.id, true)}
+                    undo={setPublishedAction.bind(null, course.id, false)}
+                    pendingLabel="Publishing…"
                   >
                     Publish
                   </ActionButton>

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { CourseCover } from "@/components/common/course-cover";
+import { LinkPending } from "@/components/common/link-pending";
 import { HoverLift } from "@/components/common/motion";
 import { RatingStars } from "@/components/common/rating-stars";
 import { routes } from "@/config/site";
@@ -47,6 +48,7 @@ export function CourseCard({ course, className }: CourseCardProps) {
           ) : (
             <CourseCover slug={course.slug} categorySlug={course.categorySlug} />
           )}
+          <LinkPending />
         </div>
         <div className="flex flex-col gap-1">
           <h3 className="line-clamp-2 text-base leading-snug font-bold group-hover:underline">

@@ -25,7 +25,7 @@ export default async function NewCoursePage() {
             </option>
           ))}
         </SelectField>
-        <SubmitButton>Create course</SubmitButton>
+        <SubmitButton pendingLabel="Creating…">Create course</SubmitButton>
       </ActionForm>
     </div>
   );

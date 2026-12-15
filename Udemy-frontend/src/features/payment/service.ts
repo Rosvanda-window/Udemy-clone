@@ -1,5 +1,6 @@
 import "server-only";
 
+import { env } from "@/config/env";
 import type { ActionResult } from "@/lib/action-result";
 import { attempt } from "@/lib/run-action";
 
@@ -15,6 +16,8 @@ export async function getPaymentView(userId: string, paymentId: string) {
     qr: payment.qr,
     expiresAt: payment.expiresAt,
     initialStatus: payment.status,
+    // The "simulate payment" buttons exist in mock mode only.
+    testMode: env.useMocks,
   };
 }
 

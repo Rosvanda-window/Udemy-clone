@@ -121,6 +121,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           : Date.now() + (account.expires_in ?? 300) * 1000;
         return {
           ...token,
+          // Auth.js makes up a new user id on every OAuth login. Keep Keycloak's own id (`sub`).
+          sub: account.providerAccountId,
           accessToken: account.access_token,
           accessTokenExpires: expiresAt,
           refreshToken: account.refresh_token,

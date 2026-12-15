@@ -147,3 +147,17 @@
   --highlight: #4a3a0c;
   --rating: #e8b04b;
 }
+
+/* Shared-element morph (React <ViewTransition share="morph">): course thumbnail, search -> course page. */
+::view-transition-group(.morph) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
