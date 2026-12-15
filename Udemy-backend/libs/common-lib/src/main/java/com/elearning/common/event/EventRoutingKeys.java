@@ -6,6 +6,7 @@ public final class EventRoutingKeys {
     public static final String EXCHANGE = "elearning.events";
 
     public static final String USER_REGISTERED = "user.registered";
+    public static final String USER_PROFILE_UPDATED = "user.profile-updated";
     public static final String INSTRUCTOR_APPROVED = "instructor.approved";
     public static final String COURSE_APPROVED = "course.approved";
     public static final String PAYMENT_COMPLETED = "payment.completed";

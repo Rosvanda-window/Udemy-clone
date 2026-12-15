@@ -5,6 +5,12 @@ spring:
   application:
     name: discovery-server
 
+# The phone book must not register itself in its own phone book.
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+
 management:
   endpoints:
     web:

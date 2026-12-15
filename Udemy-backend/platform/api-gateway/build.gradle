@@ -6,4 +6,10 @@ dependencies {
     // No database or RabbitMQ yet: each is added by this module's first feature ticket.
     implementation libs.spring.boot.starter.webmvc
     implementation libs.spring.boot.starter.actuator
+    // Gateway: forwards requests to the services.
+    implementation libs.spring.cloud.starter.gateway.server.webmvc
+    // Eureka client: finds the services in the phone book (discovery-server).
+    implementation libs.spring.cloud.starter.netflix.eureka.client
+    // Checks the JWT (Keycloak token) on every request.
+    implementation libs.spring.boot.starter.security.oauth2.resource.server
 }

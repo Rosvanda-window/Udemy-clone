@@ -4,6 +4,42 @@ server:
 spring:
   application:
     name: order-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/elearning}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:elearning}
+    password: ${RABBITMQ_PASSWORD:elearning_dev_password}
+    listener:
+      simple:
+        # A message that fails is dropped, not retried forever. It goes to the .dlq queue of the service.
+        default-requeue-rejected: false
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/order_db
+    username: ${POSTGRES_USER:elearning}
+    password: ${POSTGRES_PASSWORD:elearning_dev_password}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+internal:
+  api-key: ${INTERNAL_API_KEY:dev-internal-api-key-change-me}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+order:
+  # The instructor gets this percent of the price of each course sold (flat, saved when the payment completes).
+  instructor-share-percent: ${INSTRUCTOR_SHARE_PERCENT:37}
+  # How long we wait for payment-service when we open a checkout.
+  payment-timeout-seconds: ${PAYMENT_TIMEOUT_SECONDS:5}
 
 management:
   endpoints:

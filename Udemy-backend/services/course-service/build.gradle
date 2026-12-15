@@ -5,7 +5,29 @@ plugins {
 dependencies {
     implementation project(':libs:common-lib')
 
-    // No database or RabbitMQ yet: each is added by this module's first feature ticket.
     implementation libs.spring.boot.starter.webmvc
     implementation libs.spring.boot.starter.actuator
+    implementation libs.spring.boot.starter.validation
+
+    // Eureka client: registers this service in the phone book (discovery-server). Also gives us service-to-service calls.
+    implementation libs.spring.cloud.starter.netflix.eureka.client
+    // Checks the JWT on every request. common-lib sets up the security rules from this.
+    implementation libs.spring.boot.starter.security.oauth2.resource.server
+
+    // Database
+    implementation libs.spring.boot.starter.data.jpa
+    implementation libs.spring.boot.starter.flyway
+    implementation libs.flyway.database.postgresql
+    runtimeOnly libs.postgresql
+
+    // RabbitMQ: outbox job (course.approved) and listeners (enrollment.created, review.*)
+    implementation libs.spring.boot.starter.amqp
+
+    // Presigned URLs for thumbnails (S3 API)
+    implementation libs.aws.sdk.s3
+
+    // Integration tests start a real Postgres and RabbitMQ in Docker (Docker Desktop must be running).
+    testImplementation libs.testcontainers.junit.jupiter
+    testImplementation libs.testcontainers.postgresql
+    testImplementation libs.testcontainers.rabbitmq
 }

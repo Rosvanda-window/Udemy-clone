@@ -1,10 +1,8 @@
 package com.elearning.course;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class CourseServiceApplicationTests {
+class CourseServiceApplicationTests extends AbstractIntegrationTest {
 
     @Test
     void contextLoads() {

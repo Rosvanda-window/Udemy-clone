@@ -4,6 +4,61 @@ server:
 spring:
   application:
     name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Keycloak signs the tokens; the gateway checks the signature with this issuer.
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/elearning}
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          # lb://name = ask the phone book (Eureka) where that service runs.
+          # No route for /internal/** on purpose: it is never reachable from outside.
+          # The order of the routes matters: the first one that matches wins.
+          routes:
+            # Reviews of a course are kept by learning-service, so this route must come before the course routes.
+            - id: learning-service-reviews
+              uri: lb://learning-service
+              predicates:
+                - Path=/api/v1/courses/*/reviews,/api/v1/courses/*/reviews/**
+            - id: learning-service
+              uri: lb://learning-service
+              predicates:
+                - Path=/api/v1/enrollments/**,/api/v1/progress/**,/api/v1/certificates/**
+            - id: user-service
+              uri: lb://user-service
+              predicates:
+                - Path=/api/v1/users/**,/api/v1/instructor-applications/**
+            - id: course-service
+              uri: lb://course-service
+              predicates:
+                - Path=/api/v1/catalog/**,/api/v1/categories/**,/api/v1/instructor/courses/**,/api/v1/instructor/sections/**,/api/v1/instructor/lectures/**,/api/v1/admin/courses/**,/api/v1/admin/categories/**,/api/v1/lectures/**,/api/v1/webhooks/**
+            - id: order-service
+              uri: lb://order-service
+              predicates:
+                - Path=/api/v1/cart/**,/api/v1/orders/**,/api/v1/wishlist/**,/api/v1/instructor/dashboard/**,/api/v1/admin/orders/**
+            - id: payment-service
+              uri: lb://payment-service
+              predicates:
+                - Path=/api/v1/payments/**
+            - id: notification-service
+              uri: lb://notification-service
+              predicates:
+                - Path=/api/v1/notifications/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+gateway:
+  rate-limit:
+    # Per client IP address. 0 turns the limit off.
+    requests-per-minute: ${GATEWAY_RATE_LIMIT_PER_MINUTE:600}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
 
 management:
   endpoints:

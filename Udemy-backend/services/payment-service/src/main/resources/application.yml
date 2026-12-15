@@ -4,6 +4,58 @@ server:
 spring:
   application:
     name: payment-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/elearning}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:elearning}
+    password: ${RABBITMQ_PASSWORD:elearning_dev_password}
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/payment_db
+    username: ${POSTGRES_USER:elearning}
+    password: ${POSTGRES_PASSWORD:elearning_dev_password}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+elearning:
+  # This service only publishes events, it does not consume any.
+  processed-events:
+    enabled: false
+
+internal:
+  api-key: ${INTERNAL_API_KEY:dev-internal-api-key-change-me}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+# Bakong. The values come from the environment (see .env.example).
+bakong:
+  api-base-url: ${BAKONG_API_BASE_URL:https://api-bakong.nbc.gov.kh}
+  token: ${BAKONG_TOKEN:}
+  account-id: ${BAKONG_ACCOUNT_ID:}
+  merchant-name: ${BAKONG_MERCHANT_NAME:E-learning Dev}
+  timeout-seconds: 5
+  # Which class makes the QR text: "dev" = a fake text for local work, nothing is really payable.
+  # The real generator (NBC KHQR SDK) is not written yet.
+  khqr-generator: ${BAKONG_KHQR_GENERATOR:dev}
+
+payment:
+  # A QR code is valid for this many minutes.
+  expiry-minutes: ${PAYMENT_EXPIRY_MINUTES:10}
+  # How often we ask Bakong (milliseconds), and how many payments go in one call (Bakong allows 50).
+  check-interval-ms: ${PAYMENT_CHECK_INTERVAL_MS:5000}
+  check-batch-size: 50
+  # Only for local demos and tests. Lets a caller with the internal key mark a payment as paid.
+  # Keep it false everywhere else.
+  dev-simulation-enabled: ${PAYMENT_DEV_SIMULATION:false}
 
 management:
   endpoints:

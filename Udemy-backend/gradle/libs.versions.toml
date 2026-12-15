@@ -9,6 +9,7 @@ springdoc = "3.0.0"
 mapstruct = "1.6.3"
 testcontainers = "2.0.2"
 aws-sdk = "2.33.0"
+openhtmltopdf = "1.0.10"
 # coordinates to verify in T4.3
 bakong-khqr = "1.0.0.6"
 
@@ -42,6 +43,7 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 # --- Spring Cloud (versions from the Spring Cloud BOM) ---
 spring-cloud-starter-netflix-eureka-server = { module = "org.springframework.cloud:spring-cloud-starter-netflix-eureka-server" }
 spring-cloud-starter-netflix-eureka-client = { module = "org.springframework.cloud:spring-cloud-starter-netflix-eureka-client" }
+spring-cloud-commons = { module = "org.springframework.cloud:spring-cloud-commons" }
 spring-cloud-starter-gateway-server-webmvc = { module = "org.springframework.cloud:spring-cloud-starter-gateway-server-webmvc" }
 spring-cloud-starter-openfeign = { module = "org.springframework.cloud:spring-cloud-starter-openfeign" }
 spring-cloud-starter-circuitbreaker-resilience4j = { module = "org.springframework.cloud:spring-cloud-starter-circuitbreaker-resilience4j" }
@@ -51,6 +53,7 @@ springdoc-openapi-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starte
 mapstruct-core = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct" }
 mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
 aws-sdk-s3 = { module = "software.amazon.awssdk:s3" }
+openhtmltopdf-pdfbox = { module = "com.openhtmltopdf:openhtmltopdf-pdfbox", version.ref = "openhtmltopdf" }
 # coordinates to verify in T4.3 (not used yet)
 bakong-khqr-sdk = { module = "kh.gov.nbc.bakong_khqr:sdk-java", version.ref = "bakong-khqr" }
 

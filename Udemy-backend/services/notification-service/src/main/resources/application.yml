@@ -4,6 +4,59 @@ server:
 spring:
   application:
     name: notification-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/elearning}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:elearning}
+    password: ${RABBITMQ_PASSWORD:elearning_dev_password}
+    listener:
+      simple:
+        # A message that fails is dropped, not retried forever. It goes to the .dlq queue of the service.
+        default-requeue-rejected: false
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/notification_db
+    username: ${POSTGRES_USER:elearning}
+    password: ${POSTGRES_PASSWORD:elearning_dev_password}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+elearning:
+  # This service only listens. It writes no events.
+  outbox:
+    enabled: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+# Knock sends the emails. KNOCK_API_KEY is the SECRET key of the Knock development environment.
+knock:
+  api-base-url: ${KNOCK_API_BASE_URL:https://api.knock.app}
+  api-key: ${KNOCK_API_KEY:}
+  timeout-seconds: 5
+  # How many times we try again when Knock fails with a server error or does not answer.
+  max-attempts: 3
+  retry-delay-ms: 1000
+  # The workflow keys you create in the Knock dashboard (one per event).
+  workflows:
+    user-registered: ${KNOCK_WORKFLOW_USER_REGISTERED:user-registered}
+    instructor-approved: ${KNOCK_WORKFLOW_INSTRUCTOR_APPROVED:instructor-approved}
+    course-approved: ${KNOCK_WORKFLOW_COURSE_APPROVED:course-approved}
+    order-paid: ${KNOCK_WORKFLOW_ORDER_PAID:order-paid}
+    order-cancelled: ${KNOCK_WORKFLOW_ORDER_CANCELLED:order-cancelled}
+    course-completed: ${KNOCK_WORKFLOW_COURSE_COMPLETED:course-completed}
+
+notification:
+  # Links inside the emails.
+  app-url: ${APP_URL:http://localhost:3000}
 
 management:
   endpoints:

@@ -4,6 +4,53 @@ server:
 spring:
   application:
     name: user-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/elearning}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:elearning}
+    password: ${RABBITMQ_PASSWORD:elearning_dev_password}
+  datasource:
+    # ${NAME:default} = use the environment variable NAME, or the default if it is not set.
+    # The defaults match .env.example (dev only).
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/user_db
+    username: ${POSTGRES_USER:elearning}
+    password: ${POSTGRES_PASSWORD:elearning_dev_password}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the tables. Hibernate only checks that they match the entities.
+      ddl-auto: validate
+
+# Keycloak Admin API: used to add the INSTRUCTOR role when an admin approves an application.
+keycloak:
+  url: ${KEYCLOAK_URL:http://localhost:8180}
+  realm: ${KEYCLOAK_REALM:elearning}
+  admin:
+    client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:user-service-admin}
+    client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:dev-admin-client-secret-change-me}
+
+# Object storage (S3 API) for avatars. Same names as .env.example.
+storage:
+  endpoint: ${S3_ENDPOINT:http://localhost:9000}
+  region: ${S3_REGION:us-east-1}
+  access-key: ${S3_ACCESS_KEY:minioadmin}
+  secret-key: ${S3_SECRET_KEY:minioadmin_dev_password}
+  bucket: ${S3_BUCKET:elearning}
+
+# This service only publishes events. It does not consume any, so it needs no processed_events table.
+elearning:
+  processed-events:
+    enabled: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
 
 management:
   endpoints:

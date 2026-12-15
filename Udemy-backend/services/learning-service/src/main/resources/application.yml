@@ -4,6 +4,50 @@ server:
 spring:
   application:
     name: learning-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/elearning}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:elearning}
+    password: ${RABBITMQ_PASSWORD:elearning_dev_password}
+    listener:
+      simple:
+        # A message that fails is dropped, not retried forever. It goes to the .dlq queue of the service.
+        default-requeue-rejected: false
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/learning_db
+    username: ${POSTGRES_USER:elearning}
+    password: ${POSTGRES_PASSWORD:elearning_dev_password}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+elearning:
+  security:
+    # The review list of a course is public. (Writing a review is /reviews/me, which needs a login.)
+    public-paths: /api/v1/courses/*/reviews
+
+internal:
+  api-key: ${INTERNAL_API_KEY:dev-internal-api-key-change-me}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+
+# Object storage (S3 API) for certificate PDFs. Same names as .env.example.
+storage:
+  endpoint: ${S3_ENDPOINT:http://localhost:9000}
+  region: ${S3_REGION:us-east-1}
+  access-key: ${S3_ACCESS_KEY:minioadmin}
+  secret-key: ${S3_SECRET_KEY:minioadmin_dev_password}
+  bucket: ${S3_BUCKET:elearning}
+  download-url-minutes: ${CERTIFICATE_URL_MINUTES:10}
 
 management:
   endpoints:

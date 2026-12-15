@@ -6,4 +6,6 @@ dependencies {
     // No database or RabbitMQ yet: each is added by this module's first feature ticket.
     implementation libs.spring.boot.starter.webmvc
     implementation libs.spring.boot.starter.actuator
+    // Eureka server: the "phone book" where services register.
+    implementation libs.spring.cloud.starter.netflix.eureka.server
 }
