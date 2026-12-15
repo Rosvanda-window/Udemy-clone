@@ -1,0 +1,99 @@
+{
+  "realm": "elearning",
+  "displayName": "E-learning",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "verifyEmail": false,
+  "editUsernameAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "LEARNER", "description": "Learner (default for every new user)" },
+      { "name": "INSTRUCTOR", "description": "Approved instructor" },
+      { "name": "ADMIN", "description": "Platform administrator" },
+      { "name": "offline_access", "description": "Offline access" },
+      { "name": "uma_authorization", "description": "UMA authorization" },
+      {
+        "name": "default-roles-elearning",
+        "description": "Default roles for every new user",
+        "composite": true,
+        "composites": {
+          "realm": ["offline_access", "uma_authorization", "LEARNER"],
+          "client": { "account": ["view-profile", "manage-account"] }
+        }
+      }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-elearning",
+    "description": "Default roles for every new user",
+    "composite": true
+  },
+  "clients": [
+    {
+      "clientId": "elearning-frontend",
+      "name": "E-learning web (Next.js / Auth.js)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KEYCLOAK_FRONTEND_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": true,
+      "rootUrl": "http://localhost:3000",
+      "baseUrl": "/",
+      "redirectUris": ["http://localhost:3000/*"],
+      "webOrigins": ["http://localhost:3000"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*"
+      }
+    },
+    {
+      "clientId": "user-service-admin",
+      "name": "user-service (Keycloak Admin API)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KEYCLOAK_ADMIN_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "redirectUris": [],
+      "webOrigins": []
+    }
+  ],
+  "users": [
+    {
+      "username": "admin@elearning.local",
+      "email": "admin@elearning.local",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Elearning",
+      "enabled": true,
+      "credentials": [
+        { "type": "password", "value": "Admin123!", "temporary": false }
+      ],
+      "realmRoles": ["default-roles-elearning", "ADMIN"]
+    },
+    {
+      "username": "service-account-user-service-admin",
+      "enabled": true,
+      "serviceAccountClientId": "user-service-admin",
+      "realmRoles": ["default-roles-elearning"],
+      "clientRoles": {
+        "realm-management": ["manage-users", "view-users", "query-users", "view-realm"]
+      }
+    }
+  ]
+}

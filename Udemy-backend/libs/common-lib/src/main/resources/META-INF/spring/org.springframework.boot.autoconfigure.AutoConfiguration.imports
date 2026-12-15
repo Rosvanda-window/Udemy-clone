@@ -1,0 +1,4 @@
+com.elearning.common.autoconfigure.ErrorHandlingAutoConfiguration
+com.elearning.common.autoconfigure.OutboxAutoConfiguration
+com.elearning.common.autoconfigure.ProcessedEventAutoConfiguration
+com.elearning.common.autoconfigure.ResourceServerSecurityAutoConfiguration

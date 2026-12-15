@@ -1,0 +1,9 @@
+plugins {
+    id 'groovy-gradle-plugin'
+}
+
+dependencies {
+    // Puts the Spring Boot and dependency-management plugins on the classpath of the convention plugins.
+    implementation libs.gradleplugin.spring.boot
+    implementation libs.gradleplugin.spring.dependency.management
+}

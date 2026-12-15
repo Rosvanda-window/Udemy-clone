@@ -1,0 +1,22 @@
+rootProject.name = 'elearning-backend'
+
+dependencyResolutionManagement {
+    // Repositories live here only; modules and convention plugins never declare their own.
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        mavenCentral()
+    }
+    // gradle/libs.versions.toml is loaded automatically as the `libs` catalog.
+}
+
+include 'libs:common-lib'
+
+include 'platform:api-gateway'
+include 'platform:discovery-server'
+
+include 'services:user-service'
+include 'services:course-service'
+include 'services:order-service'
+include 'services:payment-service'
+include 'services:learning-service'
+include 'services:notification-service'

@@ -1,0 +1,11 @@
+// Conventions for shared libraries under libs/ (plain jars, not bootable).
+plugins {
+    id 'elearning.java-conventions'
+    id 'java-library'
+}
+
+def catalog = extensions.getByType(VersionCatalogsExtension).named('libs')
+
+dependencies {
+    testImplementation catalog.findLibrary('spring-boot-starter-test').get()
+}

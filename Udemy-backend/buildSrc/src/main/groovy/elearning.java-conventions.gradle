@@ -1,0 +1,35 @@
+// Base conventions for every Java module: Java 21, shared BOMs, JUnit 5.
+plugins {
+    id 'java'
+    id 'io.spring.dependency-management'
+}
+
+def catalog = extensions.getByType(VersionCatalogsExtension).named('libs')
+def versionOf = { String name -> catalog.findVersion(name).get().requiredVersion }
+
+group = 'com.elearning'
+version = '0.1.0-SNAPSHOT'
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.boot:spring-boot-dependencies:${versionOf('spring-boot')}"
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${versionOf('spring-cloud')}"
+        // Imported after the Spring Boot BOM so the pinned versions win.
+        mavenBom "org.testcontainers:testcontainers-bom:${versionOf('testcontainers')}"
+        mavenBom "software.amazon.awssdk:bom:${versionOf('aws-sdk')}"
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = versionOf('java') as Integer
+    options.compilerArgs += ['-parameters']
+}
+
+dependencies {
+    testRuntimeOnly catalog.findLibrary('junit-platform-launcher').get()
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

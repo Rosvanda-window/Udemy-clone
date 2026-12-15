@@ -1,0 +1,22 @@
+// Conventions for bootable Spring Boot apps under services/ and platform/.
+plugins {
+    id 'elearning.java-conventions'
+    id 'org.springframework.boot'
+}
+
+def catalog = extensions.getByType(VersionCatalogsExtension).named('libs')
+
+dependencies {
+    implementation catalog.findLibrary('mapstruct-core').get()
+    annotationProcessor catalog.findLibrary('mapstruct-processor').get()
+
+    testImplementation catalog.findLibrary('spring-boot-starter-test').get()
+}
+
+tasks.named('bootJar') {
+    archiveFileName = "${project.name}.jar"
+}
+
+tasks.named('jar') {
+    enabled = false
+}

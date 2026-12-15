@@ -1,0 +1,11 @@
+plugins {
+    id 'elearning.spring-service-conventions'
+}
+
+dependencies {
+    implementation project(':libs:common-lib')
+
+    // No database or RabbitMQ yet: each is added by this module's first feature ticket.
+    implementation libs.spring.boot.starter.webmvc
+    implementation libs.spring.boot.starter.actuator
+}

@@ -1,0 +1,7 @@
+// Root project: no code. Shared build logic lives in buildSrc convention plugins:
+//   elearning.java-conventions           Java 21, BOMs (Spring Boot, Spring Cloud, Testcontainers, AWS SDK), JUnit 5
+//   elearning.library-conventions        java-library modules under libs/
+//   elearning.spring-service-conventions bootable apps under services/ and platform/
+// All versions live in gradle/libs.versions.toml.
+
+description = 'E-learning marketplace backend (Spring Boot microservices)'
