@@ -1,8 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 
 import { Bone } from "@/components/common/skeletons";
+import { playbackAction } from "@/features/playback/actions";
 
 // The Mux player is large and needs the browser: load it only when a video is shown.
 const MuxPlayer = dynamic(() => import("@mux/mux-player-react"), {
@@ -37,13 +39,24 @@ function clearResume(key: string) {
   }
 }
 
-/** Mux Player. Mock mode plays a local file; real lectures will pass a signed playback id. */
+type Source =
+  | { kind: "loading" }
+  | { kind: "file" }
+  | { kind: "mux"; playbackId: string; token: string }
+  | { kind: "error"; message: string };
+
+/**
+ * Mux Player. With a `lectureId` it asks the backend for a signed Mux token (live mode).
+ * In mock mode that answer is empty, so it plays `src` or the local sample file.
+ */
 export function VideoPlayer({
+  lectureId,
   src,
   title,
   onEnded,
   resumeKey,
 }: {
+  lectureId?: string;
   src?: string;
   title: string;
   onEnded?: () => void;
@@ -52,9 +65,41 @@ export function VideoPlayer({
 }) {
   const storageKey = resumeKey ? `resume:${resumeKey}` : null;
   const startTime = storageKey ? readResume(storageKey) : undefined;
+
+  const [source, setSource] = useState<Source>(lectureId ? { kind: "loading" } : { kind: "file" });
+  useEffect(() => {
+    if (!lectureId) return;
+    let cancelled = false;
+    playbackAction(lectureId).then((result) => {
+      if (cancelled) return;
+      if (!result.ok) {
+        setSource({ kind: "error", message: result.message ?? "This video cannot be played." });
+      } else if (result.data) {
+        setSource({ kind: "mux", playbackId: result.data.playbackId, token: result.data.token });
+      } else {
+        setSource({ kind: "file" });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [lectureId]);
+
+  if (source.kind === "loading") {
+    return <Bone className="aspect-video w-full rounded-none bg-muted-foreground/20" />;
+  }
+  if (source.kind === "error") {
+    return (
+      <div className="flex aspect-video w-full items-center justify-center bg-black p-6 text-center text-sm text-white">
+        {source.message}
+      </div>
+    );
+  }
   return (
     <MuxPlayer
-      src={src ?? sampleVideo}
+      {...(source.kind === "mux"
+        ? { playbackId: source.playbackId, tokens: { playback: source.token } }
+        : { src: src ?? sampleVideo })}
       streamType="on-demand"
       title={title}
       accentColor="#6d28d2"

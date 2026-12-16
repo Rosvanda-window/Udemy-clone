@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 
+import type { ActionResult } from "@/lib/action-result";
 import { createUploadAction } from "@/features/uploads/actions";
 import { mockFileUrl, uploadRules } from "@/features/uploads/rules";
 import { cn } from "@/lib/utils";
@@ -13,11 +14,14 @@ export function ImageUpload({
   label,
   current,
   shape = "wide",
+  upload,
 }: {
   name: string;
   label: string;
   current: string | null;
   shape?: "wide" | "round";
+  /** Live mode: saves the picture on the server. Answers `live: false` in mock mode. */
+  upload?: (formData: FormData) => Promise<ActionResult<{ live: boolean }>>;
 }) {
   const [url, setUrl] = useState(current);
   const [busy, setBusy] = useState(false);
@@ -27,6 +31,17 @@ export function ImageUpload({
     if (!file) return;
     setBusy(true);
     try {
+      if (upload) {
+        const body = new FormData();
+        body.set("file", file);
+        const saved = await upload(body);
+        if (!saved.ok) throw new Error(saved.message);
+        if (saved.data?.live) {
+          setUrl(URL.createObjectURL(file));
+          toast.success("Picture saved");
+          return;
+        }
+      }
       const ticket = await createUploadAction("image", file.type, file.size);
       if (!ticket.ok || !ticket.data) throw new Error(ticket.message);
       const response = await fetch(ticket.data.url, { method: "PUT", body: file });

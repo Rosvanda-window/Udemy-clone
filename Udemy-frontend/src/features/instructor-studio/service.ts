@@ -1,8 +1,11 @@
 import "server-only";
 
 import type { CourseLevel, Lecture } from "@/features/catalog/types";
-import { mockFileUrl } from "@/features/uploads/rules";
-import { actionError, type ActionResult } from "@/lib/action-result";
+import { env } from "@/config/env";
+import { requestUpload } from "@/features/uploads/service";
+import { mockFileUrl, uploadRules } from "@/features/uploads/rules";
+import { actionError, actionFromError, actionOk, type ActionResult } from "@/lib/action-result";
+import type { Role } from "@/lib/roles";
 import { attempt } from "@/lib/run-action";
 import { getBoolean, getString, patterns, validateForm } from "@/lib/validation";
 
@@ -195,12 +198,86 @@ export function attachVideo(
   }, "Video uploaded");
 }
 
-/** How many lectures are still processing. */
+/**
+ * Gives the browser a place to send the video.
+ * Mock mode: a ticket for this app. Live mode: a Mux direct-upload URL (`live` is true).
+ */
+export async function startVideoUpload(
+  user: { id: string; roles: Role[] },
+  lectureId: string,
+  fileName: string,
+  type: string,
+  size: number,
+): Promise<ActionResult<{ id: string; url: string; live: boolean }>> {
+  if (env.useMocks) {
+    const ticket = await requestUpload(user, "video", type, size);
+    if (!ticket.ok || !ticket.data) return actionError(ticket.message ?? "The upload failed.");
+    return actionOk({ ...ticket.data, live: false });
+  }
+  const rules = uploadRules.video;
+  if (!(rules.types as readonly string[]).includes(type) || size <= 0 || size > rules.maxBytes) {
+    return actionError(`Choose a file in this format: ${rules.label}.`);
+  }
+  try {
+    const upload = await studioApi.createVideoUpload(lectureId, fileName.slice(0, 200));
+    return actionOk({ id: upload.uploadId, url: upload.uploadUrl, live: true });
+  } catch (error) {
+    return actionFromError(error);
+  }
+}
+
+/**
+ * Live mode: saves a picture as the course thumbnail. Mock mode answers `live: false`,
+ * and the page uses the old mock ticket flow instead.
+ */
+export async function uploadThumbnail(
+  courseId: string,
+  formData: FormData,
+): Promise<ActionResult<{ live: boolean }>> {
+  if (env.useMocks) return actionOk({ live: false });
+  const file = formData.get("file");
+  const rules = uploadRules.image;
+  if (
+    !(file instanceof File) ||
+    !(rules.types as readonly string[]).includes(file.type) ||
+    file.size <= 0 ||
+    file.size > rules.maxBytes
+  ) {
+    return actionError(`Choose a file in this format: ${rules.label}.`);
+  }
+  try {
+    await studioApi.uploadThumbnail(courseId, file);
+    return actionOk({ live: true }, "Picture saved");
+  } catch (error) {
+    return actionFromError(error);
+  }
+}
+
+/** Live mode: ask Mux once, so the lecture changes state without a webhook. */
+export const syncVideo = (lectureId: string) =>
+  attempt(() => studioApi.syncVideo(lectureId), "Video checked");
+
+/** How many video lectures are still waiting for Mux. In live mode this also asks Mux. */
 export async function countProcessing(instructorId: string, courseId: string): Promise<number> {
   const course = await getTaughtCourse(instructorId, courseId);
-  return (
-    course?.sections.flatMap((s) => s.lectures).filter((l) => l.status === "PROCESSING").length ?? 0
+  const lectures = course?.sections.flatMap((s) => s.lectures) ?? [];
+  if (env.useMocks) return lectures.filter((l) => l.status === "PROCESSING").length;
+  // A lecture with a file name but no video yet is an upload that was started.
+  const waiting = lectures.filter(
+    (l) =>
+      l.type === "VIDEO" &&
+      (l.status === "PROCESSING" || (l.status === "UPLOADING" && Boolean(l.videoName))),
   );
+  const states = await Promise.all(
+    waiting.map(async (l) => {
+      try {
+        return (await studioApi.syncVideo(l.id)) ?? l.status;
+      } catch {
+        return l.status; // Mux or the backend is busy: try again on the next poll.
+      }
+    }),
+  );
+  return states.filter((state) => state === "UPLOADING" || state === "PROCESSING").length;
 }
 
 export const submitForReview = (instructorId: string, courseId: string) =>

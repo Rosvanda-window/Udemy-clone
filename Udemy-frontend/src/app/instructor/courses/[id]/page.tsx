@@ -14,7 +14,11 @@ import {
 import { ImageUpload } from "@/components/common/image-upload";
 import { PageHeader, StatusBadge } from "@/components/common/page-parts";
 import { routes } from "@/config/site";
-import { saveBasicsAction, submitForReviewAction } from "@/features/instructor-studio/actions";
+import {
+  saveBasicsAction,
+  submitForReviewAction,
+  uploadThumbnailAction,
+} from "@/features/instructor-studio/actions";
 import { CurriculumEditor } from "@/features/instructor-studio/components/lazy-curriculum-editor";
 import { PricingForm } from "@/features/instructor-studio/components/pricing-form";
 import { getEditorView } from "@/features/instructor-studio/service";
@@ -144,7 +148,12 @@ export default async function CourseEditorPage({
                 hint="One point per line."
                 defaultValue={course.requirements.join("\n")}
               />
-              <ImageUpload name="thumbnailUrl" label="Thumbnail" current={course.thumbnailUrl} />
+              <ImageUpload
+                name="thumbnailUrl"
+                label="Thumbnail"
+                current={course.thumbnailUrl}
+                upload={uploadThumbnailAction.bind(null, course.id)}
+              />
               <SubmitButton>Save basics</SubmitButton>
             </ActionForm>
           )}

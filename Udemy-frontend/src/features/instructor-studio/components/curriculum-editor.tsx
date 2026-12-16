@@ -58,7 +58,14 @@ export function CurriculumEditor({
     setSections(saved);
   }
 
-  const processing = saved.some((s) => s.lectures.some((l) => l.status === "PROCESSING"));
+  const processing = saved.some((s) =>
+    s.lectures.some(
+      (l) =>
+        l.status === "PROCESSING" ||
+        // Live mode: an upload was started and Mux has not finished yet.
+        (l.type === "VIDEO" && l.status === "UPLOADING" && Boolean(l.videoName)),
+    ),
+  );
   const { data: left } = usePolling(() => processingCountAction(courseId), {
     intervalMs: 3000,
     until: (count) => count === 0,
@@ -294,6 +301,7 @@ function LectureRow({
 }) {
   const Icon = lecture.type === "VIDEO" ? PlayCircle : FileText;
   const status = lecture.status ?? "READY";
+  const stateText = status === "UPLOADING" && lecture.videoName ? "Uploading…" : videoState[status];
   return (
     <div className="flex items-center gap-3">
       {handle}
@@ -301,9 +309,7 @@ function LectureRow({
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-bold">{lecture.title}</p>
         <p className="flex gap-3 text-xs text-muted-foreground">
-          <span className={cn(status !== "READY" && "font-bold text-rating")}>
-            {videoState[status]}
-          </span>
+          <span className={cn(status !== "READY" && "font-bold text-rating")}>{stateText}</span>
           {lecture.durationSeconds > 0 && (
             <span>{formatDuration(lecture.durationSeconds, "clock")}</span>
           )}
@@ -312,7 +318,11 @@ function LectureRow({
         </p>
       </div>
       {lecture.type === "VIDEO" && (
-        <VideoUpload courseId={courseId} lectureId={lecture.id} replace={status !== "UPLOADING"} />
+        <VideoUpload
+          courseId={courseId}
+          lectureId={lecture.id}
+          replace={status !== "UPLOADING" || Boolean(lecture.videoName)}
+        />
       )}
       <DialogForm
         trigger={

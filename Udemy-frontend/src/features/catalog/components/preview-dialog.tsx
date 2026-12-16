@@ -34,7 +34,7 @@ export function PreviewDialog({
           </p>
         ) : (
           <div className="overflow-hidden rounded-md bg-wine">
-            <VideoPlayer src={lecture?.videoUrl} title={title} />
+            <VideoPlayer lectureId={lecture?.id} src={lecture?.videoUrl} title={title} />
           </div>
         )}
         <DialogDescription className="text-sm text-muted-foreground">

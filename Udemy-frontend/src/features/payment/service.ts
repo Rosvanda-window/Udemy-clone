@@ -16,8 +16,10 @@ export async function getPaymentView(userId: string, paymentId: string) {
     qr: payment.qr,
     expiresAt: payment.expiresAt,
     initialStatus: payment.status,
-    // The "simulate payment" buttons exist in mock mode only.
-    testMode: env.useMocks,
+    // The "simulate payment" button: mock mode, or dev mode with the real backend.
+    testMode: env.useMocks || env.devPaymentSimulation,
+    // Only the mock can end a code early.
+    testExpiry: env.useMocks,
   };
 }
 

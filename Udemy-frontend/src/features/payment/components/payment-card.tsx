@@ -30,6 +30,8 @@ interface PaymentCardProps {
   initialStatus: "PENDING" | "PAID" | "EXPIRED";
   /** Mock mode: show buttons that stand in for the bank. */
   testMode: boolean;
+  /** Mock mode only: also show a button that expires the code. */
+  testExpiry: boolean;
   /** Starts a new order from the same cart (used after the QR expires). */
   retry: () => Promise<ActionResult>;
 }
@@ -47,6 +49,7 @@ export function PaymentCard({
   expiresAt,
   initialStatus,
   testMode,
+  testExpiry,
   retry,
 }: PaymentCardProps) {
   const router = useRouter();
@@ -125,14 +128,16 @@ export function PaymentCard({
                 >
                   Simulate payment
                 </ActionButton>
-                <ActionButton
-                  size="sm"
-                  variant="outline"
-                  pendingLabel="Expiring…"
-                  action={() => simulatePaymentAction(paymentId, "EXPIRED")}
-                >
-                  Simulate expiry
-                </ActionButton>
+                {testExpiry && (
+                  <ActionButton
+                    size="sm"
+                    variant="outline"
+                    pendingLabel="Expiring…"
+                    action={() => simulatePaymentAction(paymentId, "EXPIRED")}
+                  >
+                    Simulate expiry
+                  </ActionButton>
+                )}
               </div>
             </div>
           )}

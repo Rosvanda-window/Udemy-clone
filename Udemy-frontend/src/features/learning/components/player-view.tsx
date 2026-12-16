@@ -186,6 +186,7 @@ export function PlayerView(props: PlayerViewProps) {
               <div className="w-full" style={{ maxWidth: "calc((100vh - 220px) * 16 / 9)" }}>
                 <VideoPlayer
                   key={lecture.id}
+                  lectureId={lecture.id}
                   src={lecture.videoUrl}
                   title={lecture.title}
                   resumeKey={`${courseId}:${lecture.id}`}

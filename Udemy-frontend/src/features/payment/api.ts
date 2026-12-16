@@ -2,6 +2,7 @@ import "server-only";
 
 import * as live from "@/features/checkout/live";
 import { env } from "@/config/env";
+import { ApiError } from "@/lib/api-error";
 import { getPayment, simulatePayment } from "@/mocks/backend/commerce";
 import { assertMocks } from "@/mocks/backend/common";
 import { db } from "@/mocks/db";
@@ -17,12 +18,34 @@ export async function fetchPayment(userId: string, paymentId: string) {
   return { payment: { ...payment }, order };
 }
 
-/** Mock mode only: Bakong decides in live mode. */
+/**
+ * Stands in for Bakong. Mock mode does both outcomes. With the real backend only "paid" can be
+ * simulated, only when DEV_PAYMENT_SIMULATION is on, and only for the buyer of this payment.
+ */
 export async function fakeBankResult(
   userId: string,
   paymentId: string,
   outcome: "PAID" | "EXPIRED",
 ) {
+  if (!env.useMocks) {
+    if (!env.devPaymentSimulation) {
+      throw new ApiError({
+        status: 403,
+        code: "SIMULATION_OFF",
+        message: "Test payments are switched off.",
+      });
+    }
+    if (outcome !== "PAID") {
+      throw new ApiError({
+        status: 400,
+        code: "ONLY_PAID_CAN_BE_SIMULATED",
+        message: "A code expires by itself after 10 minutes.",
+      });
+    }
+    await live.getPayment(paymentId, userId); // 404 unless this is the buyer's own payment
+    await live.simulatePaid(paymentId);
+    return;
+  }
   assertMocks();
   simulatePayment(userId, paymentId, outcome);
 }

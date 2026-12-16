@@ -100,6 +100,30 @@ export async function attachVideoAction(
   return refresh(await service.attachVideo(user.id, courseId, lectureId, fileId, name, seconds));
 }
 
+export async function startVideoUploadAction(
+  lectureId: string,
+  fileName: string,
+  type: string,
+  size: number,
+): Promise<ActionResult<{ id: string; url: string; live: boolean }>> {
+  const user = await me();
+  return service.startVideoUpload(user, lectureId, fileName, type, size);
+}
+
+/** Live mode: called once after the file is sent, then the studio keeps polling. */
+export async function syncVideoAction(lectureId: string): Promise<ActionResult> {
+  await me();
+  return refresh(await service.syncVideo(lectureId));
+}
+
+export async function uploadThumbnailAction(
+  courseId: string,
+  formData: FormData,
+): Promise<ActionResult<{ live: boolean }>> {
+  await me();
+  return refresh(await service.uploadThumbnail(courseId, formData));
+}
+
 export async function submitForReviewAction(courseId: string): Promise<ActionResult> {
   const user = await me();
   return refresh(await service.submitForReview(user.id, courseId));

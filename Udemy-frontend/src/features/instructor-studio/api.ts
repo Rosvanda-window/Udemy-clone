@@ -68,7 +68,9 @@ export const studioApi = {
   },
 
   savePrice: async (instructorId: string, courseId: string, price: number) =>
-    env.useMocks ? studio.savePrice(instructorId, courseId, price) : live.savePrice(courseId, price),
+    env.useMocks
+      ? studio.savePrice(instructorId, courseId, price)
+      : live.savePrice(courseId, price),
 
   addSection: async (instructorId: string, courseId: string, title: string) =>
     env.useMocks
@@ -101,10 +103,7 @@ export const studioApi = {
       article: string;
       freePreview: boolean;
     },
-  ) =>
-    env.useMocks
-      ? studio.saveLecture(instructorId, courseId, input)
-      : live.saveLecture(input),
+  ) => (env.useMocks ? studio.saveLecture(instructorId, courseId, input) : live.saveLecture(input)),
 
   deleteLecture: async (instructorId: string, courseId: string, lectureId: string) =>
     env.useMocks
@@ -116,19 +115,24 @@ export const studioApi = {
     courseId: string,
     order: Array<{ id: string; lectures: string[] }>,
   ) =>
-    env.useMocks
-      ? studio.reorder(instructorId, courseId, order)
-      : live.reorder(courseId, order),
+    env.useMocks ? studio.reorder(instructorId, courseId, order) : live.reorder(courseId, order),
 
   submitForReview: async (instructorId: string, courseId: string) =>
-    env.useMocks
-      ? studio.submitForReview(instructorId, courseId)
-      : live.submitForReview(courseId),
+    env.useMocks ? studio.submitForReview(instructorId, courseId) : live.submitForReview(courseId),
 
   setPublished: async (instructorId: string, courseId: string, published: boolean) =>
     env.useMocks
       ? studio.setPublished(instructorId, courseId, published)
       : live.setPublished(courseId, published),
+
+  /** Live mode only. Mock mode keeps pictures through the old ticket flow. */
+  uploadThumbnail: async (courseId: string, file: File) => live.uploadThumbnail(courseId, file),
+
+  /** Live mode only: ask Mux (through the backend) where a video stands. Mock mode has nothing to ask. */
+  syncVideo: async (lectureId: string) => (env.useMocks ? null : live.syncVideo(lectureId)),
+
+  createVideoUpload: async (lectureId: string, fileName: string) =>
+    live.createVideoUpload(lectureId, fileName),
 
   attachVideo: async (
     instructorId: string,

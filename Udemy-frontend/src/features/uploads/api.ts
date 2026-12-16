@@ -5,16 +5,17 @@ import { ApiError } from "@/lib/api-error";
 import { db, nextId } from "@/mocks/db";
 
 /**
- * Mock mode keeps uploaded files in this Next.js app. Real uploads need S3
- * (pictures) and Mux (video); until those are set up, live mode says so
- * instead of failing with a confusing 404.
+ * Mock mode keeps uploaded files in this Next.js app. Real pictures need S3,
+ * which is not set up yet, so live mode says so instead of failing with a
+ * confusing 404. Real video does not come through here: the studio asks the
+ * backend for a Mux upload URL.
  */
 export async function createUploadTicket(ownerId: string, type: string, maxBytes: number) {
   if (!env.useMocks) {
     throw new ApiError({
       status: 503,
       code: "UPLOADS_NOT_CONFIGURED",
-      message: "Picture and video uploads are not set up yet (S3 and Mux are still missing).",
+      message: "Picture uploads are not set up yet (S3 is still missing).",
     });
   }
   const id = `${nextId("file")}-${crypto.randomUUID()}`;

@@ -1,6 +1,8 @@
 import "server-only";
 
 import { type ApiOrder, toOrderRecord } from "@/features/admin/live";
+import { env } from "@/config/env";
+import { ApiError } from "@/lib/api-error";
 import { api } from "@/lib/api-client";
 import { type BackendPage, readAllPages } from "@/lib/api-page";
 
@@ -59,4 +61,36 @@ export async function getPayment(paymentId: string, userId: string) {
 
 export async function getOrder(orderId: string) {
   return toOrderRecord(await api.get<ApiOrder>(`/api/v1/orders/${orderId}`));
+}
+
+/**
+ * Dev only. Tells payment-service that Bakong said "paid". The endpoint exists only when the
+ * backend runs with PAYMENT_DEV_SIMULATION=true, and it is not behind the gateway.
+ */
+export async function simulatePaid(paymentId: string) {
+  let response: Response;
+  try {
+    response = await fetch(
+      `${env.paymentServiceUrl}/internal/payments/${paymentId}/simulate-paid`,
+      {
+        method: "POST",
+        headers: { "X-Internal-Key": env.internalApiKey },
+        cache: "no-store",
+      },
+    );
+  } catch {
+    throw new ApiError({
+      status: 502,
+      code: "PAYMENT_SERVICE_UNREACHABLE",
+      message: "Payment service did not answer. Is it running?",
+    });
+  }
+  if (!response.ok) {
+    throw new ApiError({
+      status: response.status,
+      code: "PAYMENT_SIMULATION_FAILED",
+      message:
+        "The test payment was refused. Start payment-service with PAYMENT_DEV_SIMULATION=true.",
+    });
+  }
 }

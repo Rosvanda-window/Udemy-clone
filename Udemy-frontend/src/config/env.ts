@@ -39,6 +39,17 @@ export const env = {
   get apiGatewayUrl(): string {
     return optional("API_GATEWAY_URL", "http://localhost:8080").replace(/\/$/, "");
   },
+  /** Dev only: shows a "Simulate payment" button with the real backend (payment-service must allow it too). */
+  get devPaymentSimulation(): boolean {
+    return optional("DEV_PAYMENT_SIMULATION", "false").toLowerCase() === "true";
+  },
+  get paymentServiceUrl(): string {
+    return optional("PAYMENT_SERVICE_URL", "http://localhost:8084").replace(/\/$/, "");
+  },
+  /** Same value as INTERNAL_API_KEY in the backend. Only used for the dev payment button. */
+  get internalApiKey(): string {
+    return optional("INTERNAL_API_KEY", "dev-internal-api-key-change-me");
+  },
   get useMocks(): boolean {
     return optional("USE_MOCKS", "false").toLowerCase() === "true";
   },

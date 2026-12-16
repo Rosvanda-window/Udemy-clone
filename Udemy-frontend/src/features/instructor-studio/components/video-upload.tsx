@@ -7,10 +7,9 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { createUploadAction } from "@/features/uploads/actions";
 import { uploadRules } from "@/features/uploads/rules";
 
-import { attachVideoAction } from "../actions";
+import { attachVideoAction, startVideoUploadAction, syncVideoAction } from "../actions";
 
 /** Length of the video as the browser reads it; 60 seconds if it can't. */
 function videoSeconds(file: File): Promise<number> {
@@ -28,7 +27,7 @@ function videoSeconds(file: File): Promise<number> {
   });
 }
 
-/** Uploads in chunks with UpChunk, the same way the real Mux upload will. */
+/** Uploads in chunks with UpChunk. In live mode the file goes straight to Mux. */
 export function VideoUpload({
   courseId,
   lectureId,
@@ -51,15 +50,18 @@ export function VideoUpload({
       toast.error(message ?? "The upload failed. Try again.");
     };
     try {
-      const ticket = await createUploadAction("video", file.type, file.size);
+      const ticket = await startVideoUploadAction(lectureId, file.name, file.type, file.size);
       if (!ticket.ok || !ticket.data) return fail(ticket.message);
-      const { id, url } = ticket.data;
+      const { id, url, live } = ticket.data;
       const seconds = await videoSeconds(file);
       const upload = UpChunk.createUpload({ endpoint: url, file, chunkSize: 5120 });
       upload.on("progress", (e) => setProgress(Math.round(e.detail as number)));
       upload.on("error", (e) => fail((e.detail as { message?: string }).message));
       upload.on("success", async () => {
-        const result = await attachVideoAction(courseId, lectureId, id, file.name, seconds);
+        // Live: Mux got the file, the backend checks Mux. Mock: tell the mock backend the file is done.
+        const result = live
+          ? await syncVideoAction(lectureId)
+          : await attachVideoAction(courseId, lectureId, id, file.name, seconds);
         if (!result.ok) return fail(result.message);
         setProgress(null);
         toast.success("Video uploaded. Processing…");
