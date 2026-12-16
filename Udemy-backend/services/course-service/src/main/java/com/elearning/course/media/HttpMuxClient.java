@@ -2,6 +2,7 @@ package com.elearning.course.media;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import com.elearning.common.error.ApiException;
 import org.springframework.beans.factory.annotation.Value;
@@ -60,6 +61,39 @@ class HttpMuxClient implements MuxClient {
         } catch (RestClientException e) {
             throw unavailable(e);
         }
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public Optional<UploadState> checkUpload(String uploadId) {
+        if (!configured || uploadId == null) {
+            return Optional.empty();
+        }
+        try {
+            Map<String, Object> upload = data(http.get().uri("/video/v1/uploads/{id}", uploadId).retrieve().body(MAP_TYPE));
+            if (upload == null) {
+                return Optional.empty();
+            }
+            Object status = upload.get("status");
+            boolean failed = "errored".equals(status) || "cancelled".equals(status) || "timed_out".equals(status);
+            if (!(upload.get("asset_id") instanceof String assetId) || assetId.isBlank()) {
+                return Optional.of(new UploadState(null, null, null, 0, failed));
+            }
+            Map<String, Object> asset = data(http.get().uri("/video/v1/assets/{id}", assetId).retrieve().body(MAP_TYPE));
+            if (asset == null) {
+                return Optional.of(new UploadState(assetId, null, null, 0, failed));
+            }
+            int duration = asset.get("duration") instanceof Number number ? (int) Math.round(number.doubleValue()) : 0;
+            return Optional.of(new UploadState(assetId, asset.get("status") instanceof String s ? s : null,
+                    MuxWebhookService.signedPlaybackId(asset.get("playback_ids")), duration, failed));
+        } catch (RestClientException e) {
+            throw unavailable(e);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> data(Map<String, Object> response) {
+        return response == null ? null : (Map<String, Object>) response.get("data");
     }
 
     private static ApiException unavailable(Exception cause) {

@@ -86,7 +86,7 @@ public class MuxWebhookService {
     }
 
     /** The playback id with the "signed" policy, or the first one if none says so. */
-    private static String signedPlaybackId(Object playbackIds) {
+    static String signedPlaybackId(Object playbackIds) {
         if (!(playbackIds instanceof List<?> list)) {
             return null;
         }

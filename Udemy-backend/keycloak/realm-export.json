@@ -5,6 +5,15 @@
   "enabled": true,
   "sslRequired": "external",
   "loginTheme": "rean",
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "noreply@rean.local",
+    "fromDisplayName": "Rean",
+    "auth": "false",
+    "ssl": "false",
+    "starttls": "false"
+  },
   "registrationAllowed": true,
   "registrationEmailAsUsername": true,
   "loginWithEmailAllowed": true,

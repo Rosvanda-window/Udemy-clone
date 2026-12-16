@@ -124,6 +124,42 @@ public class CurriculumService {
         return new VideoUploadResponse(upload.uploadId(), upload.uploadUrl());
     }
 
+    /**
+     * Asks Mux where the video of a lecture stands and updates the lecture. The webhook does the same when Mux can
+     * reach us. This call lets the studio finish the job without a webhook (local development, lost events).
+     */
+    public LectureResponse syncVideo(Jwt jwt, UUID lectureId) {
+        Lecture lecture = editableLecture(jwt, lectureId);
+        if (lecture.getType() != LectureType.VIDEO) {
+            throw ApiException.badRequest("NOT_A_VIDEO_LECTURE", "Only a video lecture can have a video.");
+        }
+        if (lecture.getStatus() != LectureStatus.READY && lecture.getMuxUploadId() != null) {
+            muxClient.checkUpload(lecture.getMuxUploadId()).ifPresent(state -> applyUploadState(lecture, state));
+        }
+        return CourseMapper.lecture(lecture, true);
+    }
+
+    private static void applyUploadState(Lecture lecture, MuxClient.UploadState state) {
+        if (state.assetId() == null) {
+            if (state.failed()) {
+                lecture.assetFailed();
+            }
+            return;
+        }
+        if (lecture.getStatus() == LectureStatus.UPLOADING) {
+            lecture.assetCreated(state.assetId());
+        }
+        if ("ready".equals(state.assetStatus())) {
+            if (state.playbackId() == null) {
+                lecture.assetFailed();
+            } else {
+                lecture.assetReady(state.assetId(), state.playbackId(), state.durationSeconds());
+            }
+        } else if ("errored".equals(state.assetStatus())) {
+            lecture.assetFailed();
+        }
+    }
+
     // ---------------- helpers ----------------
 
     private Section editableSection(Jwt jwt, UUID sectionId) {

@@ -92,4 +92,10 @@ public class CurriculumController {
                                            @RequestBody(required = false) @Valid VideoUploadRequest request) {
         return service.createVideoUpload(jwt, lectureId, request == null ? null : request.fileName());
     }
+
+    /** Checks Mux and returns the lecture with its new status. The studio calls this while a video is processing. */
+    @PostMapping("/lectures/{lectureId}/video-sync")
+    public LectureResponse videoSync(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID lectureId) {
+        return service.syncVideo(jwt, lectureId);
+    }
 }
