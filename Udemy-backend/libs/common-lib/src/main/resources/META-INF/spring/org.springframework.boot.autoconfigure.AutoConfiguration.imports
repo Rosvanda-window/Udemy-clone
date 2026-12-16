@@ -4,3 +4,4 @@ com.elearning.common.autoconfigure.ProcessedEventAutoConfiguration
 com.elearning.common.autoconfigure.ResourceServerSecurityAutoConfiguration
 com.elearning.common.autoconfigure.EventExchangeAutoConfiguration
 com.elearning.common.autoconfigure.InternalClientAutoConfiguration
+com.elearning.common.autoconfigure.OpenApiAutoConfiguration

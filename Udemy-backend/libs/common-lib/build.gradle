@@ -14,6 +14,7 @@ dependencies {
     compileOnly libs.spring.boot.starter.amqp
     compileOnly libs.spring.boot.starter.security.oauth2.resource.server
     compileOnly libs.spring.cloud.commons
+    compileOnly libs.springdoc.openapi.webmvc.ui
 
     testImplementation libs.spring.boot.starter.webmvc
     testImplementation libs.spring.boot.starter.security.oauth2.resource.server

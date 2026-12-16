@@ -1,10 +1,12 @@
 {
   "realm": "elearning",
-  "displayName": "E-learning",
+  "displayName": "Rean",
+  "displayNameHtml": "Rean",
   "enabled": true,
   "sslRequired": "external",
+  "loginTheme": "rean",
   "registrationAllowed": true,
-  "registrationEmailAsUsername": false,
+  "registrationEmailAsUsername": true,
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
   "resetPasswordAllowed": true,
@@ -35,6 +37,22 @@
     "composite": true
   },
   "clients": [
+    {
+      "clientId": "elearning-swagger",
+      "name": "Swagger UI (local testing only)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:8081/swagger-ui/oauth2-redirect.html", "http://localhost:8082/swagger-ui/oauth2-redirect.html", "http://localhost:8083/swagger-ui/oauth2-redirect.html", "http://localhost:8084/swagger-ui/oauth2-redirect.html", "http://localhost:8085/swagger-ui/oauth2-redirect.html", "http://localhost:8086/swagger-ui/oauth2-redirect.html"],
+      "webOrigins": ["http://localhost:8081", "http://localhost:8082", "http://localhost:8083", "http://localhost:8084", "http://localhost:8085", "http://localhost:8086"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
     {
       "clientId": "elearning-frontend",
       "name": "E-learning web (Next.js / Auth.js)",

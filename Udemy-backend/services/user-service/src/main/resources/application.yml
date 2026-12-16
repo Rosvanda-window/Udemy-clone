@@ -61,3 +61,11 @@ management:
     health:
       probes:
         enabled: true
+
+springdoc:
+  swagger-ui:
+    # "Authorize" in Swagger UI logs in with Keycloak (client elearning-swagger, PKCE, no secret).
+    oauth:
+      client-id: ${SWAGGER_CLIENT_ID:elearning-swagger}
+      use-pkce-with-authorization-code-grant: true
+    persist-authorization: true

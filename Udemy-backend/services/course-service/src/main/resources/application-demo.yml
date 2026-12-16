@@ -1,0 +1,5 @@
+# Switched on with the Spring profile "demo" (IntelliJ: Run configuration, Active profiles: demo).
+# Also loads db/demo: a few sample courses for local development. Never use this on a real server.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo

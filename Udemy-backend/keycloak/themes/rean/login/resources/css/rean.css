@@ -1,0 +1,118 @@
+/* Rean look for the Keycloak login, sign-up and reset pages.
+   Same colours and fonts as Udemy-frontend (src/app/globals.css). Keep them in step. */
+
+@font-face {
+  font-family: "Figtree Variable";
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("../fonts/figtree-latin-wght-normal.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "Bricolage Grotesque Variable";
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+:root {
+  --rean-primary: #6d28d2;
+  --rean-primary-hover: #5022a8;
+  --rean-ink: #2a2b3f;
+  --rean-ink-muted: #595c73;
+  --rean-surface: #f6f7f9;
+  --rean-accent: #f2ebfd;
+  --rean-border: #d1d2e0;
+
+  --pf-v5-global--primary-color--100: var(--rean-primary);
+  --pf-v5-global--primary-color--200: var(--rean-primary-hover);
+  --pf-v5-global--link--Color: var(--rean-primary);
+  --pf-v5-global--link--Color--hover: var(--rean-primary-hover);
+  --pf-v5-global--active-color--100: var(--rean-primary);
+  --pf-v5-global--FontFamily--text: "Figtree Variable", ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif;
+  --pf-v5-global--FontFamily--heading: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
+  --pf-v5-global--BorderRadius--sm: 8px;
+}
+
+html, body, .pf-v5-c-login, .login-pf {
+  font-family: var(--pf-v5-global--FontFamily--text);
+  color: var(--rean-ink);
+}
+
+/* Plain light background instead of the Keycloak picture. */
+.pf-v5-c-background-image,
+.login-pf body,
+.pf-v5-c-login {
+  background: var(--rean-surface) !important;
+  background-image: none !important;
+}
+.pf-v5-c-background-image { display: none; }
+
+/* Header: Rean mark and name instead of the Keycloak logo. */
+#kc-header-wrapper,
+.kc-logo-text {
+  background: none !important;
+  height: auto !important;
+  font-family: var(--pf-v5-global--FontFamily--heading);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--rean-ink) !important;
+  text-transform: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+#kc-header-wrapper::before,
+.kc-logo-text::before {
+  content: "";
+  width: 40px;
+  height: 40px;
+  background: url("../img/logo.svg") center / contain no-repeat;
+}
+.kc-logo-text span { display: none; }
+
+/* The sign-in card. */
+.pf-v5-c-login__main {
+  background: #fff;
+  border: 1px solid var(--rean-border) !important;
+  border-radius: 12px;
+  box-shadow: none;
+  overflow: hidden;
+}
+#kc-page-title, .pf-v5-c-title {
+  font-family: var(--pf-v5-global--FontFamily--heading);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--rean-ink);
+}
+
+/* Inputs and buttons. */
+.pf-v5-c-form-control { border-radius: 8px; }
+.pf-v5-c-form-control:focus-within::after,
+.pf-v5-c-form-control:focus::after { border-bottom-color: var(--rean-primary) !important; }
+
+.pf-v5-c-button.pf-m-primary {
+  background-color: var(--rean-primary);
+  border-radius: 8px;
+  font-weight: 700;
+  padding-block: 0.75rem;
+}
+.pf-v5-c-button.pf-m-primary:hover,
+.pf-v5-c-button.pf-m-primary:focus { background-color: var(--rean-primary-hover); }
+
+a { color: var(--rean-primary); }
+a:hover { color: var(--rean-primary-hover); }
+
+.pf-v5-c-login__main-footer-band {
+  background: var(--rean-accent);
+  border-top: 0;
+  padding: 1.25rem 1rem !important;
+}
+.pf-v5-c-login__main-footer-band-item { margin: 0; }
+
+/* Keycloak draws a blue line on top of the card. Rean has no line there. */
+.pf-v5-c-login__main-header {
+  border-top: 0 !important;
+  border-block-start: 0 !important;
+  --pf-v5-c-login__main-header--BorderTopColor: transparent;
+}

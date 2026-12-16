@@ -66,6 +66,8 @@ services:
       # Management port 9000 (health) stays internal: host 9000 is MinIO.
     volumes:
       - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+      # Our login page style (theme "rean"). In start-dev mode a CSS change shows after a page reload.
+      - ./keycloak/themes/rean:/opt/keycloak/themes/rean:ro
     depends_on:
       postgres:
         condition: service_healthy

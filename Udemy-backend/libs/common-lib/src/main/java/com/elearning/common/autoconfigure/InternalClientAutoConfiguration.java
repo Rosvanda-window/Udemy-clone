@@ -7,7 +7,10 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
+import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Scope;
 import org.springframework.core.env.Environment;
 import org.springframework.web.client.RestClient;
 
@@ -16,7 +19,20 @@ import org.springframework.web.client.RestClient;
 @ConditionalOnClass({LoadBalanced.class, RestClient.class})
 public class InternalClientAutoConfiguration {
 
-    /** Calls to {@code http://<service-name>} are resolved through Eureka. */
+    /**
+     * The normal builder. It is the default one (@Primary), so every other library that asks for a
+     * {@code RestClient.Builder} gets this one. Without it the Eureka client would use the load-balanced
+     * builder below and fail with "No instances available for localhost".
+     */
+    @Bean
+    @Primary
+    @Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)
+    @ConditionalOnMissingBean(name = "plainRestClientBuilder")
+    public RestClient.Builder plainRestClientBuilder() {
+        return RestClient.builder();
+    }
+
+    /** Only for {@link InternalClientFactory}: calls to {@code http://<service-name>} are resolved through Eureka. */
     @Bean
     @LoadBalanced
     @ConditionalOnMissingBean(name = "internalLoadBalancedRestClientBuilder")
