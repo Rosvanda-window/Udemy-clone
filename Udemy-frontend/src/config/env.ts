@@ -50,6 +50,14 @@ export const env = {
   get internalApiKey(): string {
     return optional("INTERNAL_API_KEY", "dev-internal-api-key-change-me");
   },
+  /** Public key of the Knock environment (safe for browsers). Empty = no live bell. */
+  get knockPublicKey(): string {
+    return optional("NEXT_PUBLIC_KNOCK_PUBLIC_API_KEY", "");
+  },
+  /** Channel id of the Knock "In-app feed" channel. */
+  get knockFeedChannelId(): string {
+    return optional("NEXT_PUBLIC_KNOCK_FEED_CHANNEL_ID", "");
+  },
   get useMocks(): boolean {
     return optional("USE_MOCKS", "false").toLowerCase() === "true";
   },

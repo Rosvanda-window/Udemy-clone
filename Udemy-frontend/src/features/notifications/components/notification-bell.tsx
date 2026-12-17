@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { markNotificationsReadAction } from "../actions";
 
-interface Note {
+export interface Note {
   id: string;
   title: string;
   body: string;
@@ -19,8 +19,14 @@ interface Note {
   read: boolean;
 }
 
-/** Stand-in for the Knock feed. */
-export function NotificationBell({ notes }: { notes: Note[] }) {
+/** The bell. `onMarkRead` is called when it closes with unread notes; the default marks the mock ones. */
+export function NotificationBell({
+  notes,
+  onMarkRead,
+}: {
+  notes: Note[];
+  onMarkRead?: () => void | Promise<void>;
+}) {
   const [open, setOpen] = useState(false);
   const [, startTransition] = useTransition();
   const unread = notes.filter((n) => !n.read).length;
@@ -28,7 +34,10 @@ export function NotificationBell({ notes }: { notes: Note[] }) {
   const change = (value: boolean) => {
     setOpen(value);
     if (!value && unread > 0)
-      startTransition(async () => void (await markNotificationsReadAction()));
+      startTransition(async () => {
+        if (onMarkRead) await onMarkRead();
+        else await markNotificationsReadAction();
+      });
   };
 
   return (
@@ -62,7 +71,7 @@ export function NotificationBell({ notes }: { notes: Note[] }) {
                     !note.read && "bg-accent",
                   )}
                 >
-                  <span className="block font-bold">{note.title}</span>
+                  {note.title && <span className="block font-bold">{note.title}</span>}
                   <span className="block">{note.body}</span>
                   <span className="text-xs text-muted-foreground">
                     {formatDate(note.createdAt)}

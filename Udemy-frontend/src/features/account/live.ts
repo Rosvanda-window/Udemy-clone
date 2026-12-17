@@ -1,6 +1,7 @@
 import "server-only";
 
 import { api } from "@/lib/api-client";
+import { ApiError } from "@/lib/api-error";
 import { isRole, type Role } from "@/lib/roles";
 
 /** user-service `UserProfileResponse`. */
@@ -59,7 +60,7 @@ export async function updateProfile(input: { name: string; headline: string; bio
     name: input.name,
     headline: input.headline,
     bio: input.bio,
-    // Avatars need the S3 upload, which is not set up yet: keep the saved one.
+    // null keeps the saved photo. The photo has its own upload (uploadAvatar below).
     avatarKey: null,
   });
 }
@@ -78,4 +79,41 @@ export async function createApplication(input: {
   expertise: string;
 }) {
   await api.post("/api/v1/instructor-applications", input);
+}
+
+/**
+ * Steps from docs/api/user-service.md: ask for an upload address, PUT the file there,
+ * then save the profile with the returned key. The Next.js server does the PUT,
+ * so the storage server needs no CORS settings.
+ */
+export async function uploadAvatar(file: File) {
+  const target = await api.post<{ uploadUrl: string; key: string; contentType: string }>(
+    "/api/v1/users/me/avatar-upload",
+    { contentType: file.type },
+  );
+  let stored: Response;
+  try {
+    stored = await fetch(target.uploadUrl, {
+      method: "PUT",
+      headers: { "Content-Type": target.contentType },
+      body: await file.arrayBuffer(),
+    });
+  } catch {
+    stored = new Response(null, { status: 502 });
+  }
+  if (!stored.ok) {
+    throw new ApiError({
+      status: 502,
+      code: "UPLOAD_FAILED",
+      message: "The picture could not be saved. Try again in a moment.",
+    });
+  }
+  // PUT /users/me replaces name, headline and bio, so send the saved values back.
+  const profile = await getProfile();
+  await api.put("/api/v1/users/me", {
+    name: profile.name,
+    headline: profile.headline,
+    bio: profile.bio,
+    avatarKey: target.key,
+  });
 }

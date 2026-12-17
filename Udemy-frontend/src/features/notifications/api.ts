@@ -5,8 +5,8 @@ import { assertMocks } from "@/mocks/backend/common";
 import { db } from "@/mocks/db";
 
 /**
- * The bell has no backend yet: notification-service only sends email.
- * In live mode the list is empty instead of an error, so the header still works.
+ * Mock-mode notifications. In live mode the bell reads the Knock in-app feed in the browser
+ * (see knock-notification-bell.tsx); without Knock keys the list is empty, so the header still works.
  */
 export async function getNotifications(userId: string) {
   if (!env.useMocks) return [];

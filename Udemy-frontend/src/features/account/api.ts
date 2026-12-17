@@ -6,6 +6,10 @@ import { db, nextId } from "@/mocks/db";
 
 import * as live from "./live";
 
+function assertLive() {
+  if (env.useMocks) throw new Error("uploadAvatar is for live mode only.");
+}
+
 export async function getProfile(userId: string) {
   if (!env.useMocks) return live.getProfile();
   assertMocks();
@@ -23,6 +27,12 @@ export async function updateProfile(
   // Courses show the instructor's current name.
   for (const course of db().courses.filter((c) => c.instructorId === userId))
     course.instructorName = input.name;
+}
+
+/** Live mode only. In mock mode the page uses the mock upload ticket instead. */
+export async function uploadAvatar(file: File) {
+  assertLive();
+  return live.uploadAvatar(file);
 }
 
 export async function getLatestApplication(userId: string) {

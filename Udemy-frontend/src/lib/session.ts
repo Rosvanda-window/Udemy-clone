@@ -1,10 +1,12 @@
 import "server-only";
 
+import { cache } from "react";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { env } from "@/config/env";
 import { routes } from "@/config/site";
+import { getProfile as getLiveProfile } from "@/features/account/live";
 import type { Role } from "@/lib/roles";
 import { findUserById, syncKeycloakUser } from "@/mocks/users";
 
@@ -15,6 +17,15 @@ export interface CurrentUser {
   roles: Role[];
   image: string | null;
 }
+
+/** Live mode: the saved profile photo (a temporary link). Read once per request; null on any failure. */
+const liveAvatarUrl = cache(async (): Promise<string | null> => {
+  try {
+    return (await getLiveProfile()).avatarUrl;
+  } catch {
+    return null;
+  }
+});
 
 /** The signed-in user, or null. Roles come from the session, as they would from Keycloak. */
 export async function getCurrentUser(): Promise<CurrentUser | null> {
@@ -31,12 +42,13 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
       roles: session.roles,
     });
   }
+  const savedPhoto = env.useMocks ? null : await liveAvatarUrl();
   return {
     id: session.user.id,
     name: profile?.name ?? session.user.name ?? session.user.email ?? "Learner",
     email: profile?.email ?? session.user.email ?? "",
     roles: session.roles,
-    image: profile?.avatarUrl ?? session.user.image ?? null,
+    image: profile?.avatarUrl ?? savedPhoto ?? session.user.image ?? null,
   };
 }
 

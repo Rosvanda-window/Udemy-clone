@@ -103,6 +103,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: {
     signIn: routes.signIn,
   },
+  events: {
+    /**
+     * The first call to /users/me creates the profile and writes the `user.registered` event
+     * (the welcome notification). Do it right after sign-in, so it does not wait for a profile page visit.
+     * It is safe to repeat: the event is written once per person.
+     */
+    async signIn({ account }) {
+      if (env.useMocks || env.authMode === "mock" || !account?.access_token) return;
+      try {
+        await fetch(`${env.apiGatewayUrl}/api/v1/users/me`, {
+          headers: { Authorization: `Bearer ${account.access_token}` },
+          cache: "no-store",
+          signal: AbortSignal.timeout(10_000),
+        });
+      } catch {
+        // The profile is created on the next call to /users/me instead.
+      }
+    },
+  },
   callbacks: {
     async jwt({ token, account, user }) {
       if (account?.provider === "credentials") {

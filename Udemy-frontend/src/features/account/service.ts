@@ -1,10 +1,18 @@
 import "server-only";
 
-import { actionError, type ActionResult } from "@/lib/action-result";
+import { env } from "@/config/env";
+import { uploadRules } from "@/features/uploads/rules";
+import { actionError, actionFromError, actionOk, type ActionResult } from "@/lib/action-result";
 import { attempt } from "@/lib/run-action";
 import { getString, validateForm } from "@/lib/validation";
 
-import { createApplication, getLatestApplication, getProfile, updateProfile } from "./api";
+import {
+  createApplication,
+  getLatestApplication,
+  getProfile,
+  updateProfile,
+  uploadAvatar as saveAvatar,
+} from "./api";
 
 export async function getInstructorApplicationView(userId: string) {
   const [profile, application] = await Promise.all([
@@ -33,6 +41,30 @@ export async function saveProfile(userId: string, formData: FormData): Promise<A
       }),
     "Profile saved",
   );
+}
+
+/**
+ * Live mode: saves the profile photo on the server and answers `live: true`.
+ * In mock mode it answers `live: false`, and the page uses the old mock ticket flow instead.
+ */
+export async function uploadAvatar(formData: FormData): Promise<ActionResult<{ live: boolean }>> {
+  if (env.useMocks) return actionOk({ live: false });
+  const file = formData.get("file");
+  const rules = uploadRules.image;
+  if (
+    !(file instanceof File) ||
+    !(rules.types as readonly string[]).includes(file.type) ||
+    file.size <= 0 ||
+    file.size > rules.maxBytes
+  ) {
+    return actionError(`Choose a file in this format: ${rules.label}.`);
+  }
+  try {
+    await saveAvatar(file);
+    return actionOk({ live: true }, "Photo saved");
+  } catch (error) {
+    return actionFromError(error);
+  }
 }
 
 export async function applyAsInstructor(userId: string, formData: FormData): Promise<ActionResult> {

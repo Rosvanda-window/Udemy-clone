@@ -7,8 +7,7 @@ import { hasRole } from "@/lib/roles";
 import { getCurrentUser } from "@/lib/session";
 import { getCart } from "@/features/cart/api";
 import { listCategories, listCourses } from "@/features/catalog/api";
-import { getNotifications } from "@/features/notifications/api";
-import { NotificationBell } from "@/features/notifications/components/notification-bell";
+import { NotificationCenter } from "@/features/notifications/components/notification-center";
 
 import { CategoriesMenu } from "./categories-menu";
 import { CategoryBar } from "./category-bar";
@@ -35,7 +34,6 @@ export async function SiteHeader({ categoryBar = false }: { categoryBar?: boolea
       .map(({ slug, title }) => ({ slug, title })),
   }));
   const cartCount = user && !admin ? (await getCart(user.id)).length : 0;
-  const notes = user ? await getNotifications(user.id) : [];
 
   return (
     <>
@@ -81,7 +79,7 @@ export async function SiteHeader({ categoryBar = false }: { categoryBar?: boolea
                   </Link>
                 </>
               )}
-              <NotificationBell notes={notes} />
+              <NotificationCenter userId={user.id} />
               <div className="ml-2">
                 <UserMenu name={user.name} email={user.email} image={user.image} roles={roles} />
               </div>

@@ -10,7 +10,7 @@ import {
 import { ImageUpload } from "@/components/common/image-upload";
 import { PageHeader } from "@/components/common/page-parts";
 import { routes } from "@/config/site";
-import { saveProfileAction } from "@/features/account/actions";
+import { saveProfileAction, uploadAvatarAction } from "@/features/account/actions";
 import { getProfile } from "@/features/account/api";
 import { requireUser } from "@/lib/session";
 
@@ -30,7 +30,13 @@ export default async function AccountPage() {
         )}
       </PageHeader>
       <ActionForm action={saveProfileAction} className="space-y-5">
-        <ImageUpload name="avatarUrl" label="Photo" current={profile.avatarUrl} shape="round" />
+        <ImageUpload
+          name="avatarUrl"
+          label="Photo"
+          current={profile.avatarUrl}
+          shape="round"
+          upload={uploadAvatarAction}
+        />
         <TextField name="name" label="Name" defaultValue={profile.name} autoComplete="name" />
         <TextField
           name="email"
