@@ -70,22 +70,30 @@ export const adminApi = {
     env.useMocks ? admin.deleteCategory(id) : live.deleteCategory(id),
 };
 
+/** Enrollments for the overview: the total, and how many happened on each day (`yyyy-MM-dd`, UTC). */
+function mockEnrollmentStats() {
+  const perDay: Record<string, number> = {};
+  for (const { createdAt } of db().enrollments) {
+    const day = createdAt.slice(0, 10);
+    perDay[day] = (perDay[day] ?? 0) + 1;
+  }
+  return { total: db().enrollments.length, perDay };
+}
+
 /** Everything the overview page counts. */
 export async function getOverviewData() {
-  const [applications, users, orders, courses] = await Promise.all([
+  const [applications, users, orders, courses, enrollments] = await Promise.all([
     listApplications(),
     listUsers(),
     listOrders(),
     env.useMocks ? Promise.resolve(null) : listReviewCourses(),
+    env.useMocks ? Promise.resolve(mockEnrollmentStats()) : live.getEnrollmentStats(30),
   ]);
   return {
     applications,
     users,
     orders,
     courses: courses ?? db().courses.map((c) => ({ ...c })),
-    // No "count all enrollments" endpoint yet (T6.4 covers the admin dashboard).
-    enrollments: env.useMocks
-      ? db().enrollments.map(({ createdAt }) => ({ createdAt }))
-      : ([] as Array<{ createdAt: string }>),
+    enrollments,
   };
 }

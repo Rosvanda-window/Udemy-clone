@@ -11,7 +11,7 @@ import { env } from "@/config/env";
 import { api } from "@/lib/api-client";
 import { type BackendPage, readAllPages } from "@/lib/api-page";
 import { roundMoney } from "@/lib/format";
-import type { Role } from "@/lib/roles";
+import { isRole, type Role } from "@/lib/roles";
 
 import { type ApiApplication, toApplication } from "@/features/account/live";
 
@@ -22,6 +22,14 @@ interface ApiUserSummary {
   email: string;
   headline: string | null;
   createdAt: string;
+  /** From Keycloak. Empty if Keycloak did not answer. */
+  roles?: string[];
+}
+
+/** learning-service `AdminEnrollmentController.Stats`. */
+interface ApiEnrollmentStats {
+  total: number;
+  perDay: Array<{ date: string; count: number }>;
 }
 
 /** order-service `OrderResponse`. */
@@ -97,6 +105,22 @@ export async function listAdminCategories() {
   return categories.map((category, index) => ({ ...category, courses: counts[index] ?? 0 }));
 }
 
+/** Enrollments for the admin overview. A day with no enrollments is missing from `perDay`. */
+export async function getEnrollmentStats(days: number) {
+  try {
+    const stats = await api.get<ApiEnrollmentStats>("/api/v1/admin/enrollments/stats", {
+      query: { days },
+    });
+    return {
+      total: stats.total,
+      perDay: Object.fromEntries(stats.perDay.map((day) => [day.date, day.count])),
+    };
+  } catch {
+    // The overview still opens if learning-service is down.
+    return { total: 0, perDay: {} as Record<string, number> };
+  }
+}
+
 export async function listUsers() {
   const items = await readAllPages<ApiUserSummary>((page, size) =>
     api.get<BackendPage<ApiUserSummary>>("/api/v1/users", { query: { page, size } }),
@@ -105,8 +129,7 @@ export async function listUsers() {
     id: user.id,
     name: user.name,
     email: user.email,
-    // Roles live in Keycloak; the admin list does not read them yet.
-    roles: [] as Role[],
+    roles: (user.roles ?? []).filter(isRole) as Role[],
     headline: user.headline ?? "",
     createdAt: user.createdAt,
   }));

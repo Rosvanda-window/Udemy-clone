@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { CourseCover } from "@/components/common/course-cover";
 import { routes } from "@/config/site";
+import { plural } from "@/lib/format";
 
 import type { Category } from "../types";
 
@@ -28,7 +29,7 @@ export function CategoryTiles({
               <span>
                 <span className="block font-bold">{category.name}</span>
                 <span className="text-sm text-muted-foreground">
-                  {category.courseCount} courses
+                  {plural(category.courseCount, "course")}
                 </span>
               </span>
             </Link>

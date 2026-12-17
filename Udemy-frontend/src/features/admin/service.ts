@@ -156,8 +156,8 @@ export async function getOverviewView(searchParams: SearchParamsRecord) {
     range,
     users: users.length,
     instructors: users.filter((u) => u.roles.includes("INSTRUCTOR")).length,
-    enrollments: enrollments.length,
-    recentEnrollments: enrollments.filter((e) => e.createdAt.slice(0, 10) >= days[0]!).length,
+    enrollments: enrollments.total,
+    recentEnrollments: days.reduce((total, date) => total + (enrollments.perDay[date] ?? 0), 0),
     paidOrders: paid.length,
     pendingOrders: orders.filter((o) => o.status === "PENDING_PAYMENT").length,
     cancelledOrders: orders.filter((o) => o.status === "CANCELLED").length,
@@ -175,7 +175,7 @@ export async function getOverviewView(searchParams: SearchParamsRecord) {
         date,
         sales: sum(own.map((o) => o.total)),
         platform: share(own),
-        enrollments: enrollments.filter((e) => e.createdAt.slice(0, 10) === date).length,
+        enrollments: enrollments.perDay[date] ?? 0,
       };
     }),
     statuses: (["DRAFT", "IN_REVIEW", "PUBLISHED", "REJECTED", "UNPUBLISHED"] as const).map(

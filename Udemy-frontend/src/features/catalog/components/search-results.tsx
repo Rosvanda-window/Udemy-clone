@@ -9,7 +9,7 @@ import { Stagger, StaggerItem } from "@/components/common/motion";
 import { RatingStars } from "@/components/common/rating-stars";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/site";
-import { formatDuration, formatNumber, formatPrice } from "@/lib/format";
+import { formatDuration, formatNumber, formatPrice, plural } from "@/lib/format";
 import type { SearchParamsRecord } from "@/lib/table-query";
 import { cn } from "@/lib/utils";
 
@@ -57,7 +57,7 @@ function ResultRow({ course }: { course: CourseSummary }) {
         <RatingStars rating={course.rating} reviewCount={course.reviewCount} />
         <p className="flex gap-3 text-xs text-muted-foreground">
           <span>{formatDuration(course.durationSeconds)} total</span>
-          <span>{course.lectureCount} lectures</span>
+          <span>{plural(course.lectureCount, "lecture")}</span>
           <span>{levelLabels[course.level]}</span>
         </p>
         {course.bestseller && (

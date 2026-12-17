@@ -18,7 +18,7 @@ import type { ActionResult } from "@/lib/action-result";
 import { springs } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-import { paymentStatusAction, simulatePaymentAction } from "../actions";
+import { cancelPaymentAction, paymentStatusAction, simulatePaymentAction } from "../actions";
 
 interface PaymentCardProps {
   paymentId: string;
@@ -61,6 +61,8 @@ export function PaymentCard({
   // A final status from the server wins over an older poll answer.
   const status = initialStatus !== "PENDING" ? initialStatus : (data ?? "PENDING");
   const [now, setNow] = useState<number | null>(null);
+  // True after the buyer pressed "Cancel payment", so the page says "cancelled" and not "expired".
+  const [cancelledByBuyer, setCancelledByBuyer] = useState(false);
 
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -117,6 +119,18 @@ export function PaymentCard({
             <Copy aria-hidden />
             Copy payment code
           </Button>
+          <ActionButton
+            variant="outline"
+            className="mt-4 w-full font-bold"
+            pendingLabel="Cancelling…"
+            action={async () => {
+              const result = await cancelPaymentAction(paymentId);
+              if (result?.ok) setCancelledByBuyer(true);
+              return result;
+            }}
+          >
+            Cancel payment
+          </ActionButton>
           {testMode && (
             <div className="mt-5 rounded-lg bg-secondary p-4 text-sm">
               <p className="font-bold">Test mode: this sample code can&apos;t be paid</p>
@@ -164,7 +178,9 @@ export function PaymentCard({
       {status === "EXPIRED" && (
         <div className="space-y-4">
           <TimerOff className="mx-auto size-20 text-muted-foreground" aria-hidden />
-          <h1 className="text-2xl font-bold">QR expired</h1>
+          <h1 className="text-2xl font-bold">
+            {cancelledByBuyer ? "Payment cancelled" : "QR expired"}
+          </h1>
           <p className="text-sm text-muted-foreground">
             The order was cancelled. Your cart is still there.
           </p>

@@ -4,7 +4,7 @@ import { env } from "@/config/env";
 import type { ActionResult } from "@/lib/action-result";
 import { attempt } from "@/lib/run-action";
 
-import { fakeBankResult, fetchPayment } from "./api";
+import { cancelPaymentFor, fakeBankResult, fetchPayment } from "./api";
 
 export async function getPaymentView(userId: string, paymentId: string) {
   const { payment, order } = await fetchPayment(userId, paymentId);
@@ -33,3 +33,6 @@ export const simulateBank = (
   paymentId: string,
   outcome: "PAID" | "EXPIRED",
 ): Promise<ActionResult> => attempt(() => fakeBankResult(userId, paymentId, outcome));
+
+export const cancelPayment = (userId: string, paymentId: string): Promise<ActionResult> =>
+  attempt(() => cancelPaymentFor(userId, paymentId));

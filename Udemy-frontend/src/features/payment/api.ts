@@ -49,3 +49,14 @@ export async function fakeBankResult(
   assertMocks();
   simulatePayment(userId, paymentId, outcome);
 }
+
+/** The buyer cancels an unpaid payment. The order is cancelled with it. */
+export async function cancelPaymentFor(userId: string, paymentId: string) {
+  if (!env.useMocks) {
+    await live.getPayment(paymentId, userId); // 404 unless this is the buyer's own payment
+    await live.cancelPayment(paymentId);
+    return;
+  }
+  assertMocks();
+  simulatePayment(userId, paymentId, "EXPIRED");
+}

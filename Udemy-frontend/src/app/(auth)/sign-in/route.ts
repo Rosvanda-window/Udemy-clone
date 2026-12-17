@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
   const register = request.nextUrl.searchParams.get("register") === "1";
 
   if (env.authMode === "mock") {
-    const url = new URL(register ? "/register" : "/login", request.nextUrl.origin);
+    const url = new URL(register ? "/register" : "/login", env.authUrl);
     url.searchParams.set("callbackUrl", redirectTo);
     return NextResponse.redirect(url);
   }

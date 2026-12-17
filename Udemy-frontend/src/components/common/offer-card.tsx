@@ -6,7 +6,7 @@ import type { CourseCardData } from "@/components/common/course-card";
 import { CourseThumbnail } from "@/components/common/course-cover";
 import { HoverPreview } from "@/components/common/hover-preview";
 import { routes } from "@/config/site";
-import { formatDate, formatDuration, formatPrice, formatRating } from "@/lib/format";
+import { formatDate, formatDuration, formatPrice, formatRating, plural } from "@/lib/format";
 
 const chip = "rounded-sm border px-2 py-0.5 text-xs text-muted-foreground";
 
@@ -84,7 +84,7 @@ export function OfferCard({
               <span className="sr-only">Rating</span>
               {formatRating(course.rating)}
             </span>
-            <span className={chip}>{course.reviewCount.toLocaleString("en-US")} ratings</span>
+            <span className={chip}>{plural(course.reviewCount, "rating")}</span>
           </>
         ) : (
           <span className={chip}>No ratings yet</span>

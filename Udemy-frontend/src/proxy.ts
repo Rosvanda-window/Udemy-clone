@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
+import { env } from "@/config/env";
 import {
   adminBlockedPrefixes,
   protectedPrefixes,
@@ -18,7 +19,9 @@ function matches(pathname: string, prefix: string): boolean {
  * a signed-in user without the role is sent home.
  */
 export const proxy = auth((request) => {
-  const { pathname, search, origin } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+  // AUTH_URL, not request.nextUrl.origin: inside Docker the server sees its own address (0.0.0.0), not the browser's.
+  const origin = env.authUrl;
   const session = request.auth;
 
   const roleRule = roleProtectedPrefixes.find((rule) => matches(pathname, rule.prefix));

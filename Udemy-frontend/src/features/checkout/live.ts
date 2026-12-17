@@ -59,6 +59,11 @@ export async function getPayment(paymentId: string, userId: string) {
   return toPaymentRecord(payment, userId);
 }
 
+/** The buyer gives up on an unpaid payment. The bank is asked first, so a paid one stays paid. */
+export async function cancelPayment(paymentId: string) {
+  await api.post(`/api/v1/payments/${paymentId}/cancel`);
+}
+
 export async function getOrder(orderId: string) {
   return toOrderRecord(await api.get<ApiOrder>(`/api/v1/orders/${orderId}`));
 }

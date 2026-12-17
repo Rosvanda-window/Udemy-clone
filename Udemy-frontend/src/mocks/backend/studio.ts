@@ -237,6 +237,7 @@ export function missingForReview(course: CourseRecord): string[] {
   if (!course.subtitle) missing.push("Add a subtitle (Basics)");
   if (course.description.length === 0) missing.push("Add a description (Basics)");
   if (course.whatYouWillLearn.length === 0) missing.push("Say what learners will learn (Basics)");
+  if (!course.thumbnailUrl) missing.push("Add a thumbnail (Basics)");
   if (!course.sections.some((s) => s.lectures.some((l) => (l.status ?? "READY") === "READY"))) {
     missing.push("Add at least one lecture that is ready (Curriculum)");
   }

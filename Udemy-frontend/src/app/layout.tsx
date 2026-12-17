@@ -6,6 +6,11 @@ import { brand } from "@/config/brand";
 
 import "./globals.css";
 
+// Every page reads live data from the backend (or the mock data) for the signed-in person.
+// Without this, "next build" tries to build some pages in advance, when no backend is running
+// (for example inside the Docker build), and fails.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: {
     default: `${brand.name} — ${brand.tagline}`,

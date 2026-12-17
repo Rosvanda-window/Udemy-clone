@@ -6,7 +6,7 @@ import { Star } from "lucide-react";
 import { RatingStars } from "@/components/common/rating-stars";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { formatDate, formatRating, formatNumber } from "@/lib/format";
+import { formatDate, formatRating, plural } from "@/lib/format";
 
 import type { Review } from "../types";
 
@@ -44,7 +44,7 @@ export function Reviews({
       <div className="mt-4 flex gap-8">
         <div className="text-center">
           <p className="font-display text-6xl font-extrabold text-rating">{formatRating(rating)}</p>
-          <p className="text-sm text-muted-foreground">{formatNumber(reviewCount)} ratings</p>
+          <p className="text-sm text-muted-foreground">{plural(reviewCount, "rating")}</p>
         </div>
         <ul className="flex-1 space-y-1.5">
           {breakdown.map((percent, i) => (
