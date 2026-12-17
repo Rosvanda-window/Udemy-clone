@@ -22,6 +22,9 @@ dependencies {
     implementation libs.flyway.database.postgresql
     runtimeOnly libs.postgresql
 
+    // Official NBC KHQR SDK: makes the real KHQR text (BAKONG_KHQR_GENERATOR=sdk).
+    implementation libs.bakong.khqr.sdk
+
     // RabbitMQ: publishes payment.completed and payment.expired (outbox)
     implementation libs.spring.boot.starter.amqp
 

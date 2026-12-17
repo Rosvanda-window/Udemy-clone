@@ -44,8 +44,9 @@ bakong:
   merchant-name: ${BAKONG_MERCHANT_NAME:E-learning Dev}
   timeout-seconds: 5
   # Which class makes the QR text: "dev" = a fake text for local work, nothing is really payable.
-  # The real generator (NBC KHQR SDK) is not written yet.
+  # "sdk" = the official NBC KHQR SDK: a real KHQR that a banking app can pay. It needs BAKONG_ACCOUNT_ID.
   khqr-generator: ${BAKONG_KHQR_GENERATOR:dev}
+  merchant-city: ${BAKONG_MERCHANT_CITY:Phnom Penh}
 
 payment:
   # A QR code is valid for this many minutes.

@@ -58,6 +58,23 @@ class LearningFlowApiTest extends AbstractIntegrationTest {
         when(certificateStorage.exists(any())).thenReturn(true);
     }
 
+    @Test
+    void adminSeesEnrollmentStats() {
+        pay(userId);
+        String admin = TestJwtConfig.token(UUID.randomUUID().toString(), "admin@rean.test", "Admin", "ADMIN");
+
+        assertThat(get("/api/v1/admin/enrollments/stats", learner).status()).isEqualTo(403);
+        assertThat(get("/api/v1/admin/enrollments/stats", null).status()).isEqualTo(401);
+
+        Reply stats = get("/api/v1/admin/enrollments/stats?days=7", admin);
+        assertThat(stats.status()).isEqualTo(200);
+        assertThat(((Number) stats.json().get("total")).longValue()).isGreaterThanOrEqualTo(1);
+        List<?> perDay = (List<?>) stats.json().get("perDay");
+        assertThat(perDay).isNotEmpty();
+        assertThat(((Map<?, ?>) perDay.get(perDay.size() - 1)).get("date"))
+                .isEqualTo(java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString());
+    }
+
     private void pay(UUID user) {
         OrderPaidEvent event = OrderPaidEvent.of(UUID.randomUUID(), "ORD-20261201-000001", user, "learner@rean.test", "Sok Dara",
                 new BigDecimal("10.00"), List.of(new OrderPaidEvent.Item(courseId, "Java for Beginners", UUID.randomUUID(), new BigDecimal("10.00"))));

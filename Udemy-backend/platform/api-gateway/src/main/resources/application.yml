@@ -26,7 +26,7 @@ spring:
             - id: learning-service
               uri: lb://learning-service
               predicates:
-                - Path=/api/v1/enrollments/**,/api/v1/progress/**,/api/v1/certificates/**
+                - Path=/api/v1/enrollments/**,/api/v1/progress/**,/api/v1/certificates/**,/api/v1/admin/enrollments/**
             - id: user-service
               uri: lb://user-service
               predicates:

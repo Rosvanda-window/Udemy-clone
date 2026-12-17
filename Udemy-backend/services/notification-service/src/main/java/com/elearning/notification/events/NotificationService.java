@@ -3,6 +3,7 @@ package com.elearning.notification.events;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import com.elearning.common.event.CourseApprovedEvent;
 import com.elearning.common.event.CourseCompletedEvent;
@@ -12,12 +13,17 @@ import com.elearning.common.event.OrderPaidEvent;
 import com.elearning.common.event.UserRegisteredEvent;
 import com.elearning.notification.knock.KnockClient;
 import com.elearning.notification.knock.KnockClient.Recipient;
+import com.elearning.notification.knock.KnockException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /** One method per event: choose the Knock workflow, the person and the data for the email template. */
 @Service
 public class NotificationService {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
 
     private final KnockClient knock;
     private final Map<String, String> workflows;
@@ -30,6 +36,7 @@ public class NotificationService {
                         @Value("${knock.workflows.order-paid}") String orderPaid,
                         @Value("${knock.workflows.order-cancelled}") String orderCancelled,
                         @Value("${knock.workflows.course-completed}") String courseCompleted,
+                        @Value("${knock.workflows.course-sold}") String courseSold,
                         @Value("${notification.app-url}") String appUrl) {
         this.knock = knock;
         this.workflows = Map.of(
@@ -38,7 +45,8 @@ public class NotificationService {
                 "course-approved", courseApproved,
                 "order-paid", orderPaid,
                 "order-cancelled", orderCancelled,
-                "course-completed", courseCompleted);
+                "course-completed", courseCompleted,
+                "course-sold", courseSold);
         this.appUrl = appUrl.endsWith("/") ? appUrl.substring(0, appUrl.length() - 1) : appUrl;
     }
 
@@ -68,6 +76,32 @@ public class NotificationService {
         knock.trigger(workflows.get("order-paid"), Recipient.of(event.userId(), event.email(), event.name()),
                 data("name", event.name(), "orderNumber", event.orderNumber(), "total", event.total().toPlainString(),
                         "items", items, "myLearningUrl", appUrl + "/my-learning"));
+        notifyInstructors(event);
+    }
+
+    /**
+     * One "your course was bought" message per instructor, with all of that instructor's courses in the order.
+     * The event has only the instructor id (no email), like {@link #courseApproved}. A failure here must not
+     * hurt the buyer's receipt, so it is only logged.
+     */
+    private void notifyInstructors(OrderPaidEvent event) {
+        Map<UUID, List<Map<String, Object>>> perInstructor = new LinkedHashMap<>();
+        for (OrderPaidEvent.Item item : event.items()) {
+            if (item.instructorId() == null) {
+                continue;
+            }
+            perInstructor.computeIfAbsent(item.instructorId(), id -> new java.util.ArrayList<>())
+                    .add(data("title", item.courseTitle(), "price", item.price().toPlainString()));
+        }
+        perInstructor.forEach((instructorId, courses) -> {
+            try {
+                knock.trigger(workflows.get("course-sold"), Recipient.idOnly(instructorId),
+                        data("studentName", event.name(), "orderNumber", event.orderNumber(), "courses", courses,
+                                "dashboardUrl", appUrl + "/instructor"));
+            } catch (KnockException e) {
+                log.warn("Could not tell instructor {} about order {}: {}", instructorId, event.orderNumber(), e.getMessage());
+            }
+        });
     }
 
     public void orderCancelled(OrderCancelledEvent event) {

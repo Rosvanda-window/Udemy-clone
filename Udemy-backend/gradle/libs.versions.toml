@@ -10,8 +10,8 @@ mapstruct = "1.6.3"
 testcontainers = "2.0.2"
 aws-sdk = "2.33.0"
 openhtmltopdf = "1.0.10"
-# coordinates to verify in T4.3
-bakong-khqr = "1.0.0.6"
+# Official NBC KHQR SDK (Maven Central), used by payment-service for real KHQR codes.
+bakong-khqr = "1.0.0.17"
 
 [libraries]
 # --- Gradle plugins (classpath of buildSrc) ---
@@ -54,7 +54,7 @@ mapstruct-core = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct"
 mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
 aws-sdk-s3 = { module = "software.amazon.awssdk:s3" }
 openhtmltopdf-pdfbox = { module = "com.openhtmltopdf:openhtmltopdf-pdfbox", version.ref = "openhtmltopdf" }
-# coordinates to verify in T4.3 (not used yet)
+# Official NBC KHQR SDK, used by payment-service.
 bakong-khqr-sdk = { module = "kh.gov.nbc.bakong_khqr:sdk-java", version.ref = "bakong-khqr" }
 
 # --- Testing (versions from the Testcontainers BOM) ---

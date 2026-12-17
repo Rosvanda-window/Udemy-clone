@@ -81,6 +81,18 @@ public class PaymentProcessor {
      * Safe to call again and again: a payment that is no longer PENDING is left alone.
      */
     public Outcome apply(UUID paymentId, BakongClient.PaidTransaction paid, Instant now) {
+        return apply(paymentId, paid, now, false);
+    }
+
+    /**
+     * The buyer gave up. Same rules as {@link #apply}, but an unpaid payment expires now, not at its expiry time.
+     * {@code paid} is what Bakong said a moment ago (null if not paid): a payment that was paid still becomes PAID.
+     */
+    public Outcome cancel(UUID paymentId, BakongClient.PaidTransaction paid, Instant now) {
+        return apply(paymentId, paid, now, true);
+    }
+
+    private Outcome apply(UUID paymentId, BakongClient.PaidTransaction paid, Instant now, boolean cancelNow) {
         return transactions.execute(status -> {
             Payment payment = repository.findByIdForUpdate(paymentId).orElse(null);
             if (payment == null || !payment.isPending()) {
@@ -96,7 +108,7 @@ public class PaymentProcessor {
                 log.warn("Payment {} was paid with a wrong amount: expected {} USD, Bakong says {} {}. It stays PENDING.",
                         payment.getId(), payment.getAmount(), paid.amount(), paid.currency());
             }
-            if (payment.isExpiredAt(now)) {
+            if (cancelNow || payment.isExpiredAt(now)) {
                 payment.markExpired();
                 outboxWriter.write(PaymentExpiredEvent.of(payment.getId(), payment.getOrderId()));
                 return Outcome.EXPIRED;

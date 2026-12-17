@@ -1,11 +1,18 @@
 package com.elearning.payment.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 
 import com.elearning.payment.AbstractIntegrationTest;
 import com.elearning.payment.TestJwtConfig;
+import com.elearning.payment.bakong.BakongClient;
+import com.elearning.payment.bakong.BakongUnavailableException;
 import org.junit.jupiter.api.Test;
 
 class PaymentApiTest extends AbstractIntegrationTest {
@@ -87,5 +94,51 @@ class PaymentApiTest extends AbstractIntegrationTest {
     void simulationIsOffByDefault() {
         String id = (String) create(body(UUID.randomUUID(), "ORD-20261201-000007", "7.50")).json().get("id");
         assertThat(internalPost("/internal/payments/" + id + "/simulate-paid", "{}").status()).isIn(404, 405);
+    }
+
+    @Test
+    void buyerCancelsAnUnpaidPaymentOnce() {
+        String id = (String) create(body(UUID.randomUUID(), "ORD-20261201-000008", "7.50")).json().get("id");
+
+        Reply cancelled = post("/api/v1/payments/" + id + "/cancel", buyer, "{}");
+        assertThat(cancelled.status()).isEqualTo(200);
+        assertThat(cancelled.json().get("status")).isEqualTo("EXPIRED");
+        assertThat(outboxCount("payment.expired", UUID.fromString(id))).isEqualTo(1);
+
+        // Asking again changes nothing and publishes nothing new.
+        assertThat(post("/api/v1/payments/" + id + "/cancel", buyer, "{}").json().get("status")).isEqualTo("EXPIRED");
+        assertThat(outboxCount("payment.expired", UUID.fromString(id))).isEqualTo(1);
+    }
+
+    @Test
+    void onlyTheBuyerCanCancel() {
+        String id = (String) create(body(UUID.randomUUID(), "ORD-20261201-000009", "7.50")).json().get("id");
+        assertThat(post("/api/v1/payments/" + id + "/cancel", other, "{}").status()).isEqualTo(404);
+        assertThat(post("/api/v1/payments/" + id + "/cancel", null, "{}").status()).isEqualTo(401);
+        assertThat(get("/api/v1/payments/" + id, buyer).json().get("status")).isEqualTo("PENDING");
+    }
+
+    @Test
+    void aPaymentThatWasPaidIsNotCancelled() {
+        String id = (String) create(body(UUID.randomUUID(), "ORD-20261201-000010", "7.50")).json().get("id");
+        String md5 = jdbc.queryForObject("select md5 from payments where id = ?", String.class, UUID.fromString(id));
+        when(bakong.findPaid(anyCollection())).thenReturn(Map.of(md5,
+                new BakongClient.PaidTransaction(md5, "hash-" + id, new BigDecimal("7.50"), "USD", Instant.now())));
+
+        Reply reply = post("/api/v1/payments/" + id + "/cancel", buyer, "{}");
+        assertThat(reply.status()).isEqualTo(200);
+        assertThat(reply.json().get("status")).isEqualTo("PAID");
+        assertThat(outboxCount("payment.expired", UUID.fromString(id))).isZero();
+    }
+
+    @Test
+    void whenBakongDoesNotAnswerNothingIsCancelled() {
+        String id = (String) create(body(UUID.randomUUID(), "ORD-20261201-000011", "7.50")).json().get("id");
+        when(bakong.findPaid(anyCollection())).thenThrow(new BakongUnavailableException("down", null));
+
+        Reply reply = post("/api/v1/payments/" + id + "/cancel", buyer, "{}");
+        assertThat(reply.status()).isEqualTo(503);
+        assertThat(reply.json().get("code")).isEqualTo("BANK_UNAVAILABLE");
+        assertThat(get("/api/v1/payments/" + id, buyer).json().get("status")).isEqualTo("PENDING");
     }
 }

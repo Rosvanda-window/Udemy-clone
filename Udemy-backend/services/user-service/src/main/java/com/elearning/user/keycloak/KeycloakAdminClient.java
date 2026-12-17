@@ -1,7 +1,9 @@
 package com.elearning.user.keycloak;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import com.elearning.common.error.ApiException;
@@ -25,6 +27,11 @@ public class KeycloakAdminClient {
 
     private static final ParameterizedTypeReference<Map<String, Object>> MAP_TYPE = new ParameterizedTypeReference<>() {
     };
+
+    private static final ParameterizedTypeReference<List<Map<String, Object>>> LIST_TYPE = new ParameterizedTypeReference<>() {
+    };
+
+    private static final int MAX_USERS_PER_ROLE = 1000;
 
     private final RestClient http = RestClient.create();
     private final String baseUrl;
@@ -61,6 +68,29 @@ public class KeycloakAdminClient {
                     .body(List.of(Map.of("id", role.get("id"), "name", role.get("name"))))
                     .retrieve()
                     .toBodilessEntity();
+        } catch (RestClientException e) {
+            throw unavailable(e);
+        }
+    }
+
+    /** Ids of the users that have a realm role (the first {@value #MAX_USERS_PER_ROLE}). Used by the admin users list. */
+    public Set<UUID> userIdsWithRealmRole(String roleName) {
+        try {
+            List<Map<String, Object>> users = http.get()
+                    .uri(baseUrl + "/admin/realms/{realm}/roles/{role}/users?first=0&max={max}", realm, roleName,
+                            MAX_USERS_PER_ROLE)
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + fetchToken())
+                    .retrieve()
+                    .body(LIST_TYPE);
+            Set<UUID> ids = new HashSet<>();
+            if (users != null) {
+                for (Map<String, Object> user : users) {
+                    if (user.get("id") instanceof String id) {
+                        ids.add(UUID.fromString(id));
+                    }
+                }
+            }
+            return ids;
         } catch (RestClientException e) {
             throw unavailable(e);
         }

@@ -94,6 +94,45 @@ class NotificationEventListenerTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void eachInstructorIsToldAboutTheirOwnCoursesInTheOrder() {
+        UUID buyerId = UUID.randomUUID();
+        UUID anna = UUID.randomUUID();
+        UUID bob = UUID.randomUUID();
+        OrderPaidEvent event = OrderPaidEvent.of(UUID.randomUUID(), "ORD-20261201-000002", buyerId, "dara@rean.test", "Sok Dara",
+                new BigDecimal("40.00"), List.of(
+                        new OrderPaidEvent.Item(UUID.randomUUID(), "Java Basics", anna, new BigDecimal("10.00")),
+                        new OrderPaidEvent.Item(UUID.randomUUID(), "Spring Boot", anna, new BigDecimal("20.00")),
+                        new OrderPaidEvent.Item(UUID.randomUUID(), "UI Design", bob, new BigDecimal("10.00"))));
+        listener.on(message(EventRoutingKeys.ORDER_PAID, event));
+
+        ArgumentCaptor<KnockClient.Recipient> recipient = ArgumentCaptor.forClass(KnockClient.Recipient.class);
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<Map<String, Object>> data = ArgumentCaptor.forClass(Map.class);
+        verify(knock, times(2)).trigger(eq("course-sold"), recipient.capture(), data.capture());
+        assertThat(recipient.getAllValues()).extracting(KnockClient.Recipient::id)
+                .containsExactlyInAnyOrder(anna.toString(), bob.toString());
+        int annaAt = recipient.getAllValues().get(0).id().equals(anna.toString()) ? 0 : 1;
+        assertThat((List<?>) data.getAllValues().get(annaAt).get("courses")).hasSize(2);
+        assertThat(data.getAllValues().get(annaAt)).containsEntry("studentName", "Sok Dara");
+        verify(knock, times(1)).trigger(eq("order-paid"), any(), any());
+    }
+
+    @Test
+    void ifTellingTheInstructorFailsTheReceiptIsStillSent() {
+        UUID buyerId = UUID.randomUUID();
+        OrderPaidEvent event = OrderPaidEvent.of(UUID.randomUUID(), "ORD-20261201-000003", buyerId, "dara@rean.test", "Sok Dara",
+                new BigDecimal("10.00"), List.of(
+                        new OrderPaidEvent.Item(UUID.randomUUID(), "Java Basics", UUID.randomUUID(), new BigDecimal("10.00"))));
+        doThrow(new KnockException("unknown workflow", null)).when(knock).trigger(eq("course-sold"), any(), any());
+
+        listener.on(message(EventRoutingKeys.ORDER_PAID, event));
+
+        verify(knock).trigger(eq("order-paid"), any(), any());
+        Integer saved = jdbc.queryForObject("select count(*) from processed_events where event_id = ?", Integer.class, event.eventId());
+        assertThat(saved).isEqualTo(1);
+    }
+
+    @Test
     void cancelledAndCompletedEmails() {
         UUID userId = UUID.randomUUID();
         listener.on(message(EventRoutingKeys.ORDER_CANCELLED, OrderCancelledEvent.of(UUID.randomUUID(), userId)));

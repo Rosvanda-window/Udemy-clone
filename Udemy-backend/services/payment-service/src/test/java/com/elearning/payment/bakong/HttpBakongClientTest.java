@@ -92,6 +92,28 @@ class HttpBakongClientTest {
     }
 
     @Test
+    void nestedBulkAnswerNeedsNoSecondCall() {
+        bulkBody = "{\"responseCode\":0,\"data\":[{\"md5\":\"aaa\",\"status\":\"SUCCESS\",\"data\":{\"hash\":\"h3\",\"amount\":0.01,\"currency\":\"USD\",\"acknowledgedDateMs\":1700000000000}}]}";
+        Map<String, BakongClient.PaidTransaction> paid = client("t").findPaid(List.of("aaa"));
+        assertThat(paid.get("aaa").hash()).isEqualTo("h3");
+        assertThat(paid.get("aaa").amount()).isEqualByComparingTo("0.01");
+        assertThat(requests).hasSize(1);
+    }
+
+    @Test
+    void whenTheListEndpointIsForbiddenItAsksOnePaymentAtATime() {
+        bulkStatus = 403;
+        bulkBody = "<html>403 Forbidden</html>";
+        detailBody = "{\"responseCode\":0,\"data\":{\"hash\":\"h4\",\"amount\":0.01,\"currency\":\"USD\"}}";
+        HttpBakongClient client = client("t");
+        assertThat(client.findPaid(List.of("aaa", "bbb"))).containsOnlyKeys("aaa", "bbb");
+        // First call: the list (refused), then one call per payment. The next call skips the list.
+        assertThat(requests).hasSize(3);
+        client.findPaid(List.of("aaa"));
+        assertThat(requests).hasSize(4);
+    }
+
+    @Test
     void unauthorizedIsReportedAsUnavailable() {
         bulkStatus = 401;
         bulkBody = "{}";

@@ -4,7 +4,8 @@
 --
 -- 8 published courses with 2 sections each. The instructors are made up: their ids do not belong
 -- to any Keycloak account. Lectures are articles (they work without Mux) plus one video row per course
--- (it shows in the list, but it cannot play until the Mux keys are set).
+-- (READY, with the fixed sample Mux playback id below, so no real upload is needed for a demo).
+-- The sample id comes from the Mux documentation; it is not an asset of your own Mux account.
 
 DO $$
 DECLARE
@@ -79,9 +80,11 @@ BEGIN
             FOR l IN 1..3 LOOP
                 IF l = 2 THEN
                     INSERT INTO lectures (id, section_id, course_id, title, type, position, free_preview,
-                                          status, video_name, duration_seconds, created_at, updated_at)
+                                          status, video_name, duration_seconds,
+                                          mux_asset_id, mux_playback_id, created_at, updated_at)
                     VALUES (gen_random_uuid(), sid, cid, 'Video: ' || sec_name[s] || ' in action', 'VIDEO', l - 1, FALSE,
-                            'READY', 'lesson-' || s || '.mp4', 600, now(), now());
+                            'READY', 'lesson-' || s || '.mp4', 600,
+                            'demo-mux-asset', 'DS00Spx1CV902MCtPj5WknGlR102V5HFkDe', now(), now());
                 ELSE
                     INSERT INTO lectures (id, section_id, course_id, title, type, position, free_preview,
                                           status, article, duration_seconds, created_at, updated_at)
@@ -95,3 +98,13 @@ BEGIN
         END LOOP;
     END LOOP;
 END $$;
+
+-- Demo courses made before the playback id was added get it too. Rows that already have one are left alone.
+UPDATE lectures
+SET mux_asset_id    = 'demo-mux-asset',
+    mux_playback_id = 'DS00Spx1CV902MCtPj5WknGlR102V5HFkDe'
+WHERE type = 'VIDEO'
+  AND status = 'READY'
+  AND mux_playback_id IS NULL
+  AND mux_upload_id IS NULL
+  AND course_id IN (SELECT id FROM courses WHERE instructor_id::text LIKE '00000000-0000-4000-8000-00000000d00%');

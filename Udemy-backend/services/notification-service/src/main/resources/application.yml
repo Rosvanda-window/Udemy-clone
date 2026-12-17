@@ -53,6 +53,7 @@ knock:
     order-paid: ${KNOCK_WORKFLOW_ORDER_PAID:order-paid}
     order-cancelled: ${KNOCK_WORKFLOW_ORDER_CANCELLED:order-cancelled}
     course-completed: ${KNOCK_WORKFLOW_COURSE_COMPLETED:course-completed}
+    course-sold: ${KNOCK_WORKFLOW_COURSE_SOLD:course-sold}
 
 notification:
   # Links inside the emails.

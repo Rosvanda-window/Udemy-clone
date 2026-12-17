@@ -1,8 +1,11 @@
 package com.elearning.user.profile;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import com.elearning.user.AbstractIntegrationTest;
@@ -112,5 +115,41 @@ class UserProfileApiTest extends AbstractIntegrationTest {
         Reply list = get("/api/v1/users?q=" + id, admin);
         assertThat(list.status()).isEqualTo(200);
         assertThat(list.body()).contains(id.toString());
+    }
+
+
+    @Test
+    void adminUsersListShowsRolesFromKeycloak() {
+        UUID learnerId = UUID.randomUUID();
+        UUID teacherId = UUID.randomUUID();
+        String admin = TestJwtConfig.token(UUID.randomUUID().toString(), "admin@test.local", "Ada", "ADMIN");
+        get("/api/v1/users/me", TestJwtConfig.token(learnerId.toString(), learnerId + "@test.local", "Lee", "LEARNER"));
+        get("/api/v1/users/me", TestJwtConfig.token(teacherId.toString(), teacherId + "@test.local", "Tia", "LEARNER"));
+        when(keycloak.userIdsWithRealmRole("ADMIN")).thenReturn(Set.of());
+        when(keycloak.userIdsWithRealmRole("INSTRUCTOR")).thenReturn(Set.of(teacherId));
+
+        Reply learnerRow = get("/api/v1/users?q=" + learnerId, admin);
+        Reply teacherRow = get("/api/v1/users?q=" + teacherId, admin);
+
+        assertThat(rolesOfFirstRow(learnerRow)).containsExactly("LEARNER");
+        assertThat(rolesOfFirstRow(teacherRow)).containsExactly("INSTRUCTOR");
+    }
+
+    private static List<String> rolesOfFirstRow(Reply reply) {
+        Map<?, ?> row = (Map<?, ?>) ((List<?>) reply.json().get("items")).get(0);
+        return ((List<?>) row.get("roles")).stream().map(String::valueOf).toList();
+    }
+
+    @Test
+    void adminUsersListStillWorksWhenKeycloakDoesNotAnswer() {
+        UUID id = UUID.randomUUID();
+        String admin = TestJwtConfig.token(UUID.randomUUID().toString(), "admin@test.local", "Ada", "ADMIN");
+        get("/api/v1/users/me", TestJwtConfig.token(id.toString(), id + "@test.local", "Ned", "LEARNER"));
+        when(keycloak.userIdsWithRealmRole("ADMIN")).thenThrow(new IllegalStateException("down"));
+
+        Reply list = get("/api/v1/users?q=" + id, admin);
+
+        assertThat(list.status()).isEqualTo(200);
+        assertThat(((List<?>) ((Map<?, ?>) ((List<?>) list.json().get("items")).get(0)).get("roles"))).isEmpty();
     }
 }

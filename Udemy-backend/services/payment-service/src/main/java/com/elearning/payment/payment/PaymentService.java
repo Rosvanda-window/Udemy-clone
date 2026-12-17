@@ -7,12 +7,16 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.UUID;
 
 import com.elearning.common.error.ApiException;
+import com.elearning.payment.bakong.BakongClient;
+import com.elearning.payment.bakong.BakongUnavailableException;
 import com.elearning.payment.bakong.KhqrGenerator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,15 +25,21 @@ public class PaymentService {
 
     private final PaymentRepository repository;
     private final KhqrGenerator khqrGenerator;
+    private final BakongClient bakong;
+    private final PaymentProcessor processor;
     private final Duration expiry;
     private final String merchantName;
 
     PaymentService(PaymentRepository repository,
                    KhqrGenerator khqrGenerator,
+                   BakongClient bakong,
+                   PaymentProcessor processor,
                    @Value("${payment.expiry-minutes:10}") long expiryMinutes,
                    @Value("${bakong.merchant-name}") String merchantName) {
         this.repository = repository;
         this.khqrGenerator = khqrGenerator;
+        this.bakong = bakong;
+        this.processor = processor;
         this.expiry = Duration.ofMinutes(expiryMinutes);
         this.merchantName = merchantName;
     }
@@ -65,6 +75,29 @@ public class PaymentService {
                 .filter(payment -> payment.getUserId().equals(userId))
                 .map(this::toResponse)
                 .orElseThrow(() -> ApiException.notFound("PAYMENT_NOT_FOUND", "We could not find this payment."));
+    }
+
+    /**
+     * The buyer cancels an unpaid payment. Bakong is asked first, so a payment that was paid is never cancelled
+     * (it becomes PAID). If Bakong does not answer, nothing is decided and the buyer can try again.
+     * A payment that is not PENDING any more is returned as it is.
+     */
+    public PaymentResponse cancel(UUID userId, UUID paymentId) {
+        Payment payment = repository.findById(paymentId)
+                .filter(found -> found.getUserId().equals(userId))
+                .orElseThrow(() -> ApiException.notFound("PAYMENT_NOT_FOUND", "We could not find this payment."));
+        if (!payment.isPending()) {
+            return toResponse(payment);
+        }
+        BakongClient.PaidTransaction paid;
+        try {
+            paid = bakong.findPaid(List.of(payment.getMd5())).get(payment.getMd5());
+        } catch (BakongUnavailableException e) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "BANK_UNAVAILABLE",
+                    "We could not check with the bank. Try again in a moment.");
+        }
+        processor.cancel(paymentId, paid, Instant.now());
+        return toResponse(repository.findById(paymentId).orElseThrow());
     }
 
     @Transactional(readOnly = true)

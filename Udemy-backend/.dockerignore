@@ -1,0 +1,10 @@
+# Never send secrets or build output into the Docker build.
+.env
+.env.*
+!.env.example
+.git
+.gradle
+.idea
+**/build
+**/.gradle
+**/*.iml
